@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_assets.dart';
+import '../constants/tutorial_keys.dart';
 import '../constants/hagom_dialogue.dart';
 import '../state/app_state_manager.dart';
 
@@ -102,6 +103,7 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
               const SizedBox(height: 24),
               // 하곰이 캐릭터 (탭 인터랙션 지원)
               GestureDetector(
+                key: TutorialKeys.roomCompanionKey,
                 onTap: _nextQuote,
                 child: Column(
                   children: [

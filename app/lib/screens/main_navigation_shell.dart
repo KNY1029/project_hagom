@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_assets.dart';
+import '../constants/tutorial_keys.dart';
 import '../constants/hagom_dialogue.dart';
 import 'meds_tab_view.dart';
 import 'habits_tab_view.dart';
@@ -180,6 +181,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         actions: [
           // 설정 버튼
           IconButton(
+            key: TutorialKeys.headerSettingsKey,
             icon: Icon(Icons.settings_outlined, color: AppColors.textSecondary),
             onPressed: () {
               Navigator.of(context).push(
@@ -192,6 +194,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           // 🐻 상단 헤더 동반자 미니 아바타 (36x36dp)
           // onTapDown(마우스를 누르는 찰나의 순간)을 사용하여 0.3초 대기 없이 즉각 반응하도록 개선!
           GestureDetector(
+            key: TutorialKeys.headerCompanionKey,
             behavior: HitTestBehavior.opaque,
             onTapDown: (_) => _triggerCompanionBubble(),
             onLongPress: _goToCompanionRoom,

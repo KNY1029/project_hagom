@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/tutorial_keys.dart';
 import '../models/medication_item.dart';
 import '../models/habit_item.dart';
 import '../models/task_item.dart';
@@ -100,10 +101,14 @@ class _CalendarTabViewState extends State<CalendarTabView> {
     _selectedDate = DateTime(now.year, now.month, now.day);
     _currentMonth = DateTime(now.year, now.month, 1);
     _state.addListener(_onStateChange);
+    _state.onOpenCalendarLegend = () {
+      if (mounted) _showCalendarLegend();
+    };
   }
 
   @override
   void dispose() {
+    _state.onOpenCalendarLegend = null;
     _state.removeListener(_onStateChange);
     super.dispose();
   }
@@ -1472,6 +1477,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                   onPressed: _goToToday,
                 ),
                 IconButton(
+                  key: TutorialKeys.calendarInfoBtnKey,
                   tooltip: '달력 표시 안내',
                   onPressed: _showCalendarLegend,
                   icon: const Icon(Icons.info_outline, size: 19),

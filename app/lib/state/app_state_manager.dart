@@ -458,6 +458,10 @@ class AppStateManager extends ChangeNotifier {
   bool colorVisionModeEnabled = false; // 적록색맹 보조 색상 모드
   bool achromatopsiaModeEnabled = false; // 전색맹 보조 모드
 
+  // 🎯 튜토리얼 인터랙션 연동 콜백
+  void Function({bool isTutorialDemoPrefill})? onOpenMedEditModal;
+  VoidCallback? onOpenCalendarLegend;
+
   // 🐻 사용자 호칭 (기본값: '유저')
   String _userNickname = '유저';
   String get userNickname => _userNickname.trim().isEmpty ? '유저' : _userNickname.trim();
@@ -3151,7 +3155,7 @@ class AppStateManager extends ChangeNotifier {
   }
 
   // 🌟 [온보딩 튜토리얼용 체험 데이터 세팅]
-  // - 튜토리얼 시작 시에는 버튼을 눌러볼 수 있도록 예시 약과 습관(3/4회)을 완벽히 세팅!
+  // - 튜토리얼 시작 시에는 처방약 1개와 습관을 세팅하여 추가 모달 체험을 준비!
   Future<void> setupTutorialDemoData() async {
     _medications.clear();
     _habits.clear();
@@ -3160,10 +3164,93 @@ class AppStateManager extends ChangeNotifier {
     _pastHabitRecords.clear();
     _pastHabitCompletionTimes.clear();
 
-    _initDefaultData();
+    _initTutorialDemoData();
     isTutorialDemoMode = true;
     isDevSimulationMode = true;
 
+    notifyListeners();
+  }
+
+  void _initTutorialDemoData() {
+    final now = DateTime.now();
+
+    // 💊 1. 복약: 처방약 1개만 먼저 배치 (점심 복용 대기 중)
+    // 두 번째 일반 영양제는 튜토리얼 추가 단계에서 직접 등록 체험!
+    _medications.add(
+      MedicationItem(
+        id: 'med_tutorial_1',
+        name: '처방약 (예시)',
+        dosage: '10mg · 식후 30분',
+        recurrenceSummary: '매일',
+        durationSummary: '계속 복용',
+        isPrescription: true,
+        usePillCount: true,
+        initialPillCount: 28,
+        startDate: DateTime(now.year, now.month, 1),
+        doseSlots: [
+          DoseSlot(
+            label: '아침',
+            scheduledTime: '오전 8:00',
+            isCompleted: true,
+            takenTime: '오전 8:05',
+          ),
+          DoseSlot(label: '점심', scheduledTime: '오후 12:30', isCompleted: false),
+        ],
+      ),
+    );
+
+    // 🍃 2. 습관: 물 마시기 (2/4회 상태로 진행 중 -> 탭하면 카운트 상승 체험)
+    _habits.addAll([
+      HabitItem(
+        id: 'habit_tutorial_1',
+        title: '물 마시기',
+        subtitle: '언제든 · 1컵',
+        recurrenceSummary: '매일',
+        targetPerDay: 4,
+        completionTimes: ['오전 8:30', '오후 1:15'],
+        startDate: DateTime(now.year, now.month, 1),
+      ),
+      HabitItem(
+        id: 'habit_tutorial_2',
+        title: '가벼운 스트레칭',
+        subtitle: '목·어깨 5분',
+        recurrenceSummary: '매일',
+        targetPerDay: 1,
+        startDate: DateTime(now.year, now.month, 1),
+      ),
+    ]);
+
+    // 🗓 3. 할 일: 달력 조회를 위한 예시 할 일
+    _tasks.add(
+      TaskItem(
+        id: 'task_tutorial_1',
+        title: '처방전 약국 방문',
+        memo: '병원 앞 온누리약국',
+        isCompleted: false,
+        date: DateTime(now.year, now.month, now.day),
+      ),
+    );
+  }
+
+  /// 🌟 튜토리얼 중 예시 영양제 추가 완료 처리
+  void addTutorialSampleMedication() {
+    if (_medications.any((m) => m.id == 'med_tutorial_2')) return;
+    _medications.add(
+      MedicationItem(
+        id: 'med_tutorial_2',
+        name: '일반 영양제 (예시)',
+        dosage: '1캡슐 · 저녁 식후',
+        recurrenceSummary: '매일',
+        durationSummary: '계속 복용',
+        isPrescription: false,
+        usePillCount: true,
+        initialPillCount: 30,
+        startDate: DateTime(DateTime.now().year, DateTime.now().month, 1),
+        doseSlots: [
+          DoseSlot(label: '저녁', scheduledTime: '오후 7:00', isCompleted: false),
+        ],
+      ),
+    );
     notifyListeners();
   }
 

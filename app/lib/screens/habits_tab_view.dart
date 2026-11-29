@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/tutorial_keys.dart';
 import '../models/habit_item.dart';
 import '../state/app_state_manager.dart';
 import '../constants/app_assets.dart';
@@ -984,7 +985,7 @@ class _HabitsTabViewState extends State<HabitsTabView> {
               return ReorderableDelayedDragStartListener(
                 key: ValueKey('daily_habit_${habit.id}'),
                 index: index,
-                child: _buildHabitCard(habit),
+                child: _buildHabitCard(habit, isFirstCard: index == 0),
               );
             },
           ),
@@ -2330,7 +2331,7 @@ class _HabitsTabViewState extends State<HabitsTabView> {
     );
   }
 
-  Widget _buildHabitCard(HabitItem habit) {
+  Widget _buildHabitCard(HabitItem habit, {bool isFirstCard = false}) {
     final isWeekly = _isWeeklyHabit(habit);
     final weeklyDays = isWeekly
         ? _state.weeklyHabitCompletionDays(habit)
@@ -2543,6 +2544,7 @@ class _HabitsTabViewState extends State<HabitsTabView> {
                       }
                     },
                     child: SizedBox(
+                      key: isFirstCard ? TutorialKeys.habitFirstActionKey : null,
                       width: 76,
                       height: 32,
                       child: Container(

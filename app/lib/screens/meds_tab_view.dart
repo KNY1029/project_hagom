@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/tutorial_keys.dart';
 import '../models/medication_item.dart';
 import '../state/app_state_manager.dart';
 import '../constants/hagom_dialogue.dart';
@@ -41,10 +42,18 @@ class _MedsTabViewState extends State<MedsTabView> {
   void initState() {
     super.initState();
     _state.addListener(_onStateChanged);
+    _state.onOpenMedEditModal = ({bool isTutorialDemoPrefill = false}) {
+      if (mounted) {
+        _showMedEditModal(isTutorialDemoPrefill: isTutorialDemoPrefill);
+      }
+    };
   }
 
   @override
   void dispose() {
+    if (_state.onOpenMedEditModal != null) {
+      _state.onOpenMedEditModal = null;
+    }
     _state.removeListener(_onStateChanged);
     super.dispose();
   }
@@ -54,18 +63,24 @@ class _MedsTabViewState extends State<MedsTabView> {
   }
 
   // 약 추가 또는 정보 수정 모달 (2단계 스텝 구조)
-  void _showMedEditModal({MedicationItem? med}) {
+  void _showMedEditModal({MedicationItem? med, bool isTutorialDemoPrefill = false}) {
     final isEditing = med != null;
     int currentStep = 1; // 1: 기본 정보, 2: 복용 일정
 
-    final nameCtrl = TextEditingController(text: isEditing ? med.name : '');
-    final dosageCtrl = TextEditingController(text: isEditing ? med.dosage : '');
+    final nameCtrl = TextEditingController(
+      text: isEditing ? med.name : (isTutorialDemoPrefill ? '일반 영양제 (예시)' : ''),
+    );
+    final dosageCtrl = TextEditingController(
+      text: isEditing ? med.dosage : (isTutorialDemoPrefill ? '1캡슐 · 저녁 식후' : ''),
+    );
     final memoCtrl = TextEditingController(
       text: isEditing ? (med.memo ?? '') : '',
     );
-    bool trackPillCount = isEditing && med.usePillCount;
+    bool trackPillCount = isEditing ? med.usePillCount : isTutorialDemoPrefill;
     final pillCountCtrl = TextEditingController(
-      text: isEditing ? (med.initialPillCount?.toString() ?? '') : '',
+      text: isEditing
+          ? (med.initialPillCount?.toString() ?? '')
+          : (isTutorialDemoPrefill ? '30' : ''),
     );
     String recurrenceType = '매일';
     if (isEditing) {
@@ -131,7 +146,15 @@ class _MedsTabViewState extends State<MedsTabView> {
                 ),
               )
               .toList()
-        : [];
+        : (isTutorialDemoPrefill
+              ? [
+                  DoseSlot(
+                    label: '저녁',
+                    scheduledTime: '오후 7:00',
+                    isCompleted: false,
+                  ),
+                ]
+              : []);
 
     bool isOngoing = isEditing ? (med.durationSummary == '계속 복용') : true;
     DateTime startDate = DateTime(
@@ -1420,6 +1443,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                             child: SizedBox(
                               height: 44,
                               child: ElevatedButton(
+                                key: TutorialKeys.medSaveBtnKey,
                                 onPressed: () {
                                   if (recurrenceType != '오늘만' &&
                                       !isOngoing &&
@@ -2033,7 +2057,7 @@ class _MedsTabViewState extends State<MedsTabView> {
               return ReorderableDelayedDragStartListener(
                 key: ValueKey('med_${med.id}'),
                 index: index,
-                child: _buildMedCard(med),
+                child: _buildMedCard(med, isFirstCard: index == 0),
               );
             },
           ),
@@ -2071,6 +2095,7 @@ class _MedsTabViewState extends State<MedsTabView> {
           width: double.infinity,
           height: 42,
           child: OutlinedButton(
+            key: TutorialKeys.medAddBtnKey,
             onPressed: () => _showMedEditModal(),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: AppColors.primaryPurple, width: 1.0),
@@ -2215,7 +2240,7 @@ class _MedsTabViewState extends State<MedsTabView> {
   }
 
   // 1약 1카드 구조
-  Widget _buildMedCard(MedicationItem med) {
+  Widget _buildMedCard(MedicationItem med, {bool isFirstCard = false}) {
     final isAsNeeded = med.recurrenceSummary == '필요 시';
     final isAllDone = !isAsNeeded && med.isAllCompleted;
     final isSkipped = med.skipReason != null;
@@ -2581,6 +2606,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                       }
                     },
                     child: SizedBox(
+                      key: isFirstCard ? TutorialKeys.medFirstTakeBtnKey : null,
                       width: 76,
                       height: 32,
                       child: Container(
