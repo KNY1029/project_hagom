@@ -39,6 +39,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   bool _isMedModalOpen = false;
   bool _isSkipConfirmOpen = false;
   bool _isFinishDialogOpen = false;
+  bool _isCalendarLegendOpen = false;
 
   // 세부 인터랙션 하위 상태
   int _habitSubStep = 0; // 0: 대기->조금실천, 1: 조금실천->완료
@@ -68,7 +69,11 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     });
 
     _rectUpdateTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (mounted && !_isFinishDialogOpen && !_isSkipConfirmOpen) {
+      if (mounted &&
+          !_isFinishDialogOpen &&
+          !_isSkipConfirmOpen &&
+          !_isMedModalOpen &&
+          !_isCalendarLegendOpen) {
         _updateTargetRect();
       }
     });
@@ -220,8 +225,16 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   }
 
   void _updateTargetRect() {
-    if (!mounted || _isMedModalOpen || _isFinishDialogOpen || _isSkipConfirmOpen) {
-      if (_targetRect != null && (_isMedModalOpen || _isFinishDialogOpen || _isSkipConfirmOpen)) {
+    if (!mounted ||
+        _isMedModalOpen ||
+        _isFinishDialogOpen ||
+        _isSkipConfirmOpen ||
+        _isCalendarLegendOpen) {
+      if (_targetRect != null &&
+          (_isMedModalOpen ||
+              _isFinishDialogOpen ||
+              _isSkipConfirmOpen ||
+              _isCalendarLegendOpen)) {
         setState(() => _targetRect = null);
       }
       return;
@@ -311,9 +324,11 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         break;
 
       case 5:
-        // 달력 범례 팝업 표시
-        _state.onOpenCalendarLegend?.call();
-        _goToNextStep();
+        // 달력 범례 팝업 표시 (오버레이 최상단 내장 팝업으로 오픈)
+        setState(() {
+          _isCalendarLegendOpen = true;
+          _targetRect = null;
+        });
         break;
 
       case 6:
@@ -382,12 +397,14 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         _habitSubStep = 0;
         _companionSubStep = 0;
         _roomSubStep = 0;
+        _isCalendarLegendOpen = false;
       });
       _applyStepEnvironment(_currentStep);
     } else {
       setState(() {
         _isFinishDialogOpen = true;
         _targetRect = null;
+        _isCalendarLegendOpen = false;
       });
     }
   }
@@ -399,6 +416,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         _habitSubStep = 0;
         _companionSubStep = 0;
         _roomSubStep = 0;
+        _isCalendarLegendOpen = false;
       });
       _applyStepEnvironment(_currentStep);
     }
@@ -432,7 +450,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
       child: Stack(
         children: [
           // 1. 🌑 배경 스포트라이트 컷아웃 레이어
-          if (!_isMedModalOpen && !_isFinishDialogOpen && !_isSkipConfirmOpen)
+          if (!_isMedModalOpen &&
+              !_isFinishDialogOpen &&
+              !_isSkipConfirmOpen &&
+              !_isCalendarLegendOpen)
             AnimatedBuilder(
               animation: _pulseAnimation,
               builder: (context, _) {
@@ -450,7 +471,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ),
 
           // 2. 🛡️ 전체 화면 터치 차단 레이어 (엉뚱한 곳 터치 방지)
-          if (!_isMedModalOpen && !_isFinishDialogOpen && !_isSkipConfirmOpen)
+          if (!_isMedModalOpen &&
+              !_isFinishDialogOpen &&
+              !_isSkipConfirmOpen &&
+              !_isCalendarLegendOpen)
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -462,7 +486,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           if (_targetRect != null &&
               !_isMedModalOpen &&
               !_isFinishDialogOpen &&
-              !_isSkipConfirmOpen)
+              !_isSkipConfirmOpen &&
+              !_isCalendarLegendOpen)
             Positioned(
               left: _targetRect!.left - 6,
               top: _targetRect!.top - 6,
@@ -476,7 +501,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ),
 
           // 4. 💬 단정한 툴팁 안내 카드 (타겟 터치 유도 디자인)
-          if (!_isMedModalOpen && !_isFinishDialogOpen && !_isSkipConfirmOpen)
+          if (!_isMedModalOpen &&
+              !_isFinishDialogOpen &&
+              !_isSkipConfirmOpen &&
+              !_isCalendarLegendOpen)
             Positioned(
               left: 18,
               right: 18,
@@ -822,6 +850,12 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ),
 
           // ========================================================
+          // 📅 5-1. [달력 표시 안내(범례) 팝업 - 오버레이 자체 내장]
+          // ========================================================
+          if (_isCalendarLegendOpen)
+            _buildCalendarLegendModal(context),
+
+          // ========================================================
           // ⚠️ 6. [건너뛰기 확인 팝업 - 오버레이 자체 내장]
           // ========================================================
           if (_isSkipConfirmOpen)
@@ -984,6 +1018,282 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             Text(hint, style: TextStyle(fontSize: 10.5, color: AppColors.primaryPurple, height: 1.3)),
           ],
         ],
+      ),
+    );
+  }
+
+  // 📅 달력 표시 기호 및 색상 안내(범례) 모달 뷰
+  Widget _buildCalendarLegendModal(BuildContext context) {
+    final bool isDarkLegend = AppColors.background == AppColors.darkTheme.background ||
+        (AppColors.achromatopsiaModeEnabled &&
+            (AppColors.background == const Color(0xFF121212) ||
+                AppColors.background == const Color(0xFF181818)));
+    final Color normalMedPartialColor = isDarkLegend ? const Color(0xFFB0B8C8) : const Color(0xFF9CA3AF);
+    final Color normalTaskPartialColor = isDarkLegend ? const Color(0xFFAAAAAA) : const Color(0xFFD1D5DB);
+
+    Widget legendRow({required Widget marker, required String label, String? sub}) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(width: 36, child: Center(child: marker)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (sub != null)
+                    Text(
+                      sub,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget bar(Color color) => Container(
+      width: 26,
+      height: 4.5,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+
+    Widget dot(Color color) => Container(
+      width: 11,
+      height: 11,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+
+    Widget cell(Color color) => Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: AppColors.divider),
+      ),
+    );
+
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.72),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: SingleChildScrollView(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.cardSurface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.primaryPurple, width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 뱃지 및 닫기 버튼
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightLavender,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '기록 달력 안내',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primaryPurple,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          _isCalendarLegendOpen = false;
+                        });
+                        _goToNextStep();
+                      },
+                      icon: const Icon(Icons.close, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '달력 표시 기호 및 색상 안내',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '달력 날짜 셀에 표시되는 기호와 색상의 의미입니다.',
+                  style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 14),
+
+                // 1. 하단 바: 복약
+                Text(
+                  '💊 복약 (날짜 아래 가로 바)',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryPurple),
+                ),
+                const SizedBox(height: 4),
+                legendRow(
+                  marker: bar(AppColors.missedRed),
+                  label: '처방약 미복용 (붉은색)',
+                  sub: '중요 처방약이 아직 복용되지 않은 상태입니다.',
+                ),
+                legendRow(
+                  marker: bar(AppColors.successGreen),
+                  label: '복약 완료 (녹색)',
+                  sub: '오늘 복용해야 할 모든 약을 복용했습니다.',
+                ),
+                legendRow(
+                  marker: bar(normalMedPartialColor),
+                  label: '복약 미완료 (회색)',
+                  sub: '일부 약이 아직 미복용 상태입니다.',
+                ),
+                const Divider(height: 16),
+
+                // 2. 바탕색: 습관
+                Text(
+                  '🏃 습관 (날짜 셀 바탕색)',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryPurple),
+                ),
+                const SizedBox(height: 4),
+                legendRow(
+                  marker: cell(AppColors.successBg),
+                  label: '습관 완료 (녹색 바탕)',
+                  sub: '그날의 일일 습관 목표를 모두 완료했습니다.',
+                ),
+                legendRow(
+                  marker: cell(AppColors.cardSurface),
+                  label: '습관 미완료 (흰색/기본 바탕)',
+                  sub: '습관 실천이 남아있거나 진행 중입니다.',
+                ),
+                const Divider(height: 16),
+
+                // 3. 점: 할 일
+                Text(
+                  '📝 할 일 (날짜 우측 상단 점)',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primaryPurple),
+                ),
+                const SizedBox(height: 4),
+                legendRow(
+                  marker: dot(AppColors.successGreen),
+                  label: '할 일 완료 (녹색 점)',
+                  sub: '등록된 할 일을 모두 완료했습니다.',
+                ),
+                legendRow(
+                  marker: dot(normalTaskPartialColor),
+                  label: '할 일 미완료 (회색 점)',
+                  sub: '아직 완료되지 않은 할 일이 있습니다.',
+                ),
+                const SizedBox(height: 12),
+
+                // 4. 날짜 터치 & 소급 기록 & 메모 안내 팁 박스
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightLavender.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.primaryPurple.withValues(alpha: 0.2)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.lightbulb_outline, size: 15, color: AppColors.primaryPurple),
+                          const SizedBox(width: 5),
+                          Text(
+                            '달력 활용 꿀팁',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryPurple,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '• 날짜를 누르면 그날의 복약, 습관, 할 일을 한눈에 조회할 수 있습니다.\n'
+                        '• 날짜가 지나도 언제든 이전 날짜를 선택하여 실천을 완료(소급 기록)할 수 있습니다.\n'
+                        '• 할 일 목록에는 중요한 사항을 남길 수 있는 상세 메모 기능이 있습니다.',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.45,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // 확인하고 다음으로 버튼
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _isCalendarLegendOpen = false;
+                      });
+                      _goToNextStep();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryPurple,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      elevation: 2,
+                    ),
+                    child: const Text(
+                      '확인하고 다음으로 (하곰이 만나기 ➔)',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
