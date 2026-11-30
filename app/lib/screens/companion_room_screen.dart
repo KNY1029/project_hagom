@@ -57,6 +57,7 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
+          key: TutorialKeys.roomBackButtonKey,
           icon: Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
         ),

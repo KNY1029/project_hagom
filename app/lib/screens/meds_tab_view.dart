@@ -2256,6 +2256,7 @@ class _MedsTabViewState extends State<MedsTabView> {
     }).toList();
 
     return Container(
+      key: isFirstCard ? TutorialKeys.medFirstCardKey : null,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: isSkipped ? AppColors.inputSurface : AppColors.cardSurface,

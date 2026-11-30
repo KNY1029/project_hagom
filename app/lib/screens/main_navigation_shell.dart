@@ -193,31 +193,33 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           const SizedBox(width: 4),
           // 🐻 상단 헤더 동반자 미니 아바타 (36x36dp)
           // onTapDown(마우스를 누르는 찰나의 순간)을 사용하여 0.3초 대기 없이 즉각 반응하도록 개선!
-          GestureDetector(
-            key: TutorialKeys.headerCompanionKey,
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => _triggerCompanionBubble(),
-            onLongPress: _goToCompanionRoom,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: Container(
-                margin: const EdgeInsets.only(right: 16),
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.lightLavender,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primaryPurple.withValues(alpha: 0.5),
-                    width: 1.5,
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => _triggerCompanionBubble(),
+              onLongPress: _goToCompanionRoom,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: Container(
+                  key: TutorialKeys.headerCompanionKey,
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightLavender,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.primaryPurple.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: Image.asset(
-                    AppAssets.headerCompanionAvatar,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.center,
+                  child: Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: Image.asset(
+                      AppAssets.headerCompanionAvatar,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                    ),
                   ),
                 ),
               ),

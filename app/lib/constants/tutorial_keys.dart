@@ -7,6 +7,9 @@ class TutorialKeys {
   /// 1. 복약 탭: 첫 번째 약의 '지금 복용' 버튼
   static final GlobalKey medFirstTakeBtnKey = GlobalKey();
 
+  /// 1-1. 복약 탭: 첫 번째 약 카드 자체 (탭하여 펼치기 / 길게 눌러 순서 변경)
+  static final GlobalKey medFirstCardKey = GlobalKey();
+
   /// 2. 복약 탭: 목록 하단의 '새 복약 추가' 버튼
   static final GlobalKey medAddBtnKey = GlobalKey();
 
@@ -15,6 +18,9 @@ class TutorialKeys {
 
   /// 4. 습관 탭: 첫 번째 습관의 실천 상태 칩 버튼
   static final GlobalKey habitFirstActionKey = GlobalKey();
+
+  /// 4-1. 습관 탭: 첫 번째 습관 카드 자체 (길게 눌러 순서 변경)
+  static final GlobalKey habitFirstCardKey = GlobalKey();
 
   /// 5. 달력 탭: 상단 달력 표시 안내 ℹ️ 버튼
   static final GlobalKey calendarInfoBtnKey = GlobalKey();
@@ -27,4 +33,7 @@ class TutorialKeys {
 
   /// 8. 하곰이의 방: 중앙 대형 하곰이 캐릭터
   static final GlobalKey roomCompanionKey = GlobalKey();
+
+  /// 9. 하곰이의 방: 상단 뒤로가기 버튼
+  static final GlobalKey roomBackButtonKey = GlobalKey();
 }

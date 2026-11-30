@@ -2351,6 +2351,7 @@ class _HabitsTabViewState extends State<HabitsTabView> {
     }
 
     return Container(
+      key: isFirstCard ? TutorialKeys.habitFirstCardKey : null,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,

@@ -3199,15 +3199,15 @@ class AppStateManager extends ChangeNotifier {
       ),
     );
 
-    // 🍃 2. 습관: 물 마시기 (2/4회 상태로 진행 중 -> 탭하면 카운트 상승 체험)
+    // 🍃 2. 습관: 물 마시기 (처음에는 대기 상태 -> 1회: 조금 실천 -> 2회: 완료 2단계 목격)
     _habits.addAll([
       HabitItem(
         id: 'habit_tutorial_1',
         title: '물 마시기',
         subtitle: '언제든 · 1컵',
         recurrenceSummary: '매일',
-        targetPerDay: 4,
-        completionTimes: ['오전 8:30', '오후 1:15'],
+        targetPerDay: 2,
+        completionTimes: [],
         startDate: DateTime(now.year, now.month, 1),
       ),
       HabitItem(
