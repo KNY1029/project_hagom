@@ -281,8 +281,10 @@ class _HagomAppState extends State<HagomApp> with WidgetsBindingObserver {
         // 앱 안에서 복약/습관 '되돌리기'를 누른 후 홈 화면으로 나가면(paused/inactive/hidden)
         // 위젯을 즉시 최신 상태로 강제 동기화하여 앱 재시작 없이도 취소 내역이 위젯에 100% 반영!
         final state = AppStateManager();
-        state.suspendWidgetSync = false;
-        HagomNativeWidgetSync.updateNativeWidget(state);
+        if (!state.isTutorialDemoMode) {
+          state.suspendWidgetSync = false;
+          HagomNativeWidgetSync.updateNativeWidget(state);
+        }
       }
     }
   }

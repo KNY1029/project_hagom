@@ -767,317 +767,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // 📖 앱 사용 가이드 모달 (요약 버전 + 처음 시작할 때처럼 화면 이동하며 체험하는 버튼 탑재)
-  void _showAppGuideModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.cardSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (gCtx) {
-        return SafeArea(
-          child: Container(
-            height: MediaQuery.of(context).size.height * 0.88,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.menu_book_outlined,
-                      color: AppColors.primaryPurple,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '앱 사용 가이드 (요약본)',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        size: 20,
-                        color: AppColors.textMuted,
-                      ),
-                      onPressed: () => Navigator.of(gCtx).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '핵심 기능 7대 포인트 한눈에 보기',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                // 🚀 [사용자 요구 반영]: 맨 처음에 시작할 때 봤던 것처럼 직접 화면을 이동하며 체험하는 버튼!
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryPurple.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.primaryPurple.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPurple,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.touch_app,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '처음처럼 화면 이동하며 체험하기',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryPurple,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '탭을 넘나들며 직접 버튼을 누르고 배우는 가이드',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryPurple,
-                          foregroundColor: AppColors.onPrimary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          elevation: 0,
-                        ),
-                        onPressed: () {
-                          Navigator.of(gCtx).pop(); // 모달 닫고
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (ctx) => const MainNavigationShell(
-                                startWithTutorial: true,
-                                preserveDataOnTutorialFinish: true,
-                              ),
-                            ),
-                            (route) => false,
-                          );
-                        },
-                        child: const Text(
-                          '체험 시작',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-                const Divider(height: 1),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    children: _buildUserRequestedGuideItems(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // 📝 요약본 7대 항목 (간결하고 직관적인 개조식 요약본)
-  List<Widget> _buildUserRequestedGuideItems() {
-    return [
-      _buildGuideCard(
-        number: '1',
-        title: '복약 관리',
-        icon: Icons.medication_outlined,
-        items: [
-          '(1) 약 이름, 복용법 입력 (예 : 콘서타, 물과 함께 경구 복용)',
-          '(2) 의사 처방 약물일 경우 체크 (아닐 경우 체크하지 않음)',
-          '(3) 복용 주기와 시간 설정: 시간대 칩은 처음 누를 때 알림 시각을 설정하고 이후에는 저장된 시간이 바로 적용돼요. 오늘만은 등록한 당일에만 표시되고 다음 날 사라져요. 필요 시는 직접 삭제하기 전까지 계속 남아 있다가, 실제 복용한 때만 기록해요. 두 유형 모두 정기 복약 성공·실패와 복약 퍼센트에 포함되지 않아요.',
-        ],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '2',
-        title: '습관 관리',
-        icon: Icons.eco_outlined,
-        items: [
-          '(1) 습관 이름, 작은 목표, 하루 목표 입력 (예 : 물 마시기, 1잔씩, 4회)',
-          '(2) 실천 주기 설정 (옵션 : 매일, 요일 선택, 주간 횟수, 오늘만)',
-          '(3) 알림 시각 지정 (직접 설정 가능) 또는 미지정 선택',
-        ],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '3',
-        title: '기록 달력',
-        icon: Icons.calendar_month_outlined,
-        items: [
-          '(1) 해당 날짜의 복약 현황, 습관 현황 조회 가능',
-          '(2) 하단 바의 색상 의미 :\n  • 붉은색 하단 바 - 처방약을 먹지 않았을 때\n  • 회색 하단 바 – 약(처방약 제외)이나 습관을 통틀어 하나라도 미완료일 때\n  • 초록색 하단 바 – 복약과 습관을 모두 완료했을 때',
-          '(3) 오늘의 할 일 : 사용자가 별도로 추가 가능, 완료 이전에는 보라색 점이었다가 완료 후에 초록색 점으로 변환',
-        ],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '4',
-        title: '설정 (우측 상단 톱니바퀴)',
-        icon: Icons.settings_outlined,
-        items: [
-          '(1) 개인 성향에 따른 맞춤 설정 : 알림 반복 빈도(최소, 기본, 적극적 3가지 모드), 각 기능에 대해 별도로 알림 on/off 가능',
-          '(2) 복약 기록 다운로드 : 의료진과의 상담 등 도움, 엑셀 파일 형식, 추출할 정보 선택 가능, 저장 및 공유 기능 지원',
-        ],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '5',
-        title: '하곰이 (우측 상단)',
-        icon: Icons.sentiment_satisfied_alt_outlined,
-        items: ['(1) 짧게 누르면 : 하곰이와의 대화', '(2) 길게 누르면 : 하곰이의 방으로 이동'],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '6',
-        title: '하곰이의 방',
-        icon: Icons.home_outlined,
-        items: [
-          '(1) 하곰이, 하곰이의 위로와 응원, 누적접속일수 조회 가능',
-          '(2) 하곰이와의 유대감과 성취감을 충전할 수 있는 곳',
-        ],
-      ),
-      const SizedBox(height: 12),
-      _buildGuideCard(
-        number: '7',
-        title: '위젯',
-        icon: Icons.widgets_outlined,
-        items: [
-          '(1) 복약 관리, 습관 관리, 오늘의 할 일, 기록 달력 조회 가능',
-          '(2) 시간 순으로 정리된 목록',
-          '(3) 위젯 클릭 시 앱으로 이동',
-        ],
-      ),
-      const SizedBox(height: 16),
-    ];
-  }
-
-  Widget _buildGuideCard({
-    required String number,
-    required String title,
-    required IconData icon,
-    required List<String> items,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.inputSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryPurple,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  number,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(icon, size: 18, color: AppColors.primaryPurple),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...items.map(
-            (it) => Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Text(
-                it,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPolicySection({
     required String title,
     required String content,
@@ -2757,7 +2446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      '핵심 요약 가이드 및 화면 이동 체험 가이드',
+                      '현재 기록은 그대로 보존되며, 예시 화면으로 가이드를 체험합니다',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: AppColors.textSecondary,
@@ -2768,7 +2457,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       size: 14,
                       color: AppColors.textMuted,
                     ),
-                    onTap: _showAppGuideModal,
+                    onTap: () async {
+                      final navigator = Navigator.of(context);
+                      await _state.startTutorialReplayWithDemoData();
+                      if (!mounted) return;
+                      navigator.pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (ctx) => const MainNavigationShell(
+                            startWithTutorial: true,
+                            preserveDataOnTutorialFinish: true,
+                          ),
+                        ),
+                        (route) => false,
+                      );
+                    },
                   ),
                   Divider(height: 1, color: AppColors.divider),
                   if (showDeveloperTools) ...[

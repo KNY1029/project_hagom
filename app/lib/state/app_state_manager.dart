@@ -70,6 +70,7 @@ class AppStateManager extends ChangeNotifier {
 
   /// 앱이 포그라운드로 돌아올 때 위젯에서 변경한 최신 상태를 디스크에서 다시 읽어옴
   Future<void> reloadFromDisk() async {
+    if (isTutorialDemoMode) return;
     _prefs ??= await SharedPreferences.getInstance();
     await _prefs!.reload();
     await _loadDataFromDisk();
@@ -3154,6 +3155,8 @@ class AppStateManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  Map<String, dynamic>? _tutorialReplaySnapshot;
+
   // 🌟 [온보딩 튜토리얼용 체험 데이터 세팅]
   // - 튜토리얼 시작 시에는 처방약 1개와 습관을 세팅하여 추가 모달 체험을 준비!
   Future<void> setupTutorialDemoData() async {
@@ -3163,10 +3166,152 @@ class AppStateManager extends ChangeNotifier {
     _pastSlotRecords.clear();
     _pastHabitRecords.clear();
     _pastHabitCompletionTimes.clear();
+    _pastSlotTimes.clear();
+    _retroactiveSlots.clear();
+    _hiddenMockTaskIds.clear();
+    _completedMockTaskIds.clear();
 
     _initTutorialDemoData();
     isTutorialDemoMode = true;
     isDevSimulationMode = true;
+
+    notifyListeners();
+  }
+
+  /// 🌟 [설정에서 가이드 다시보기 시작]:
+  /// 실제 사용자 데이터를 안전하게 저장·스냅샷 보관한 뒤, 체험용 예시 데이터를 메모리에 띄운다.
+  Future<void> startTutorialReplayWithDemoData() async {
+    _persistenceDebounce?.cancel();
+    await _persistenceQueue;
+    if (!isTutorialDemoMode) {
+      await _saveDataToDisk();
+    }
+
+    _tutorialReplaySnapshot ??= {
+      'medications': _medications.map((m) => m.toJson()).toList(),
+      'habits': _habits.map((h) => h.toJson()).toList(),
+      'tasks': _tasks.map((t) => t.toJson()).toList(),
+      'pastSlotRecords': _pastSlotRecords.map(
+        (k, v) => MapEntry(k, Map<String, bool>.from(v)),
+      ),
+      'pastHabitRecords': _pastHabitRecords.map(
+        (k, v) => MapEntry(k, Map<String, double>.from(v)),
+      ),
+      'pastHabitCompletionTimes': _pastHabitCompletionTimes.map(
+        (k, v) => MapEntry(
+          k,
+          v.map((hk, hv) => MapEntry(hk, List<String>.from(hv))),
+        ),
+      ),
+      'pastSlotTimes': _pastSlotTimes.map(
+        (k, v) => MapEntry(k, Map<String, String>.from(v)),
+      ),
+      'retroactiveSlots': List<String>.from(_retroactiveSlots),
+      'hiddenMockTaskIds': List<String>.from(_hiddenMockTaskIds),
+      'completedMockTaskIds': List<String>.from(_completedMockTaskIds),
+      'customTimeSlots': List<String>.from(customTimeSlots),
+      'configuredRoutineTimeLabels': List<String>.from(
+        configuredRoutineTimeLabels,
+      ),
+      'routineTimes': Map<String, String>.from(routineTimes),
+      'isDevSimulationMode': isDevSimulationMode,
+      'gentleAttempts': gentleAttempts,
+      'returnedCount': returnedCount,
+      'mascotStageIndex': mascotStageIndex,
+      'mascotQuoteIndex': mascotQuoteIndex,
+    };
+
+    await setupTutorialDemoData();
+  }
+
+  /// 🌟 [가이드 다시보기 종료/건너뛰기 시 원본 데이터 복원]:
+  Future<void> restoreAfterTutorialReplay() async {
+    isTutorialDemoMode = false;
+    final snapshot = _tutorialReplaySnapshot;
+    _tutorialReplaySnapshot = null;
+
+    if (snapshot == null) {
+      await _loadDataFromDisk();
+      return;
+    }
+
+    _medications
+      ..clear()
+      ..addAll(
+        (snapshot['medications'] as List<dynamic>).map(
+          (e) => MedicationItem.fromJson(e as Map<String, dynamic>),
+        ),
+      );
+    _habits
+      ..clear()
+      ..addAll(
+        (snapshot['habits'] as List<dynamic>).map(
+          (e) => HabitItem.fromJson(e as Map<String, dynamic>),
+        ),
+      );
+    _tasks
+      ..clear()
+      ..addAll(
+        (snapshot['tasks'] as List<dynamic>).map(
+          (e) => TaskItem.fromJson(e as Map<String, dynamic>),
+        ),
+      );
+    _pastSlotRecords
+      ..clear()
+      ..addAll(
+        (snapshot['pastSlotRecords'] as Map<String, Map<String, bool>>).map(
+          (k, v) => MapEntry(k, Map<String, bool>.from(v)),
+        ),
+      );
+    _pastHabitRecords
+      ..clear()
+      ..addAll(
+        (snapshot['pastHabitRecords'] as Map<String, Map<String, double>>).map(
+          (k, v) => MapEntry(k, Map<String, double>.from(v)),
+        ),
+      );
+    _pastHabitCompletionTimes
+      ..clear()
+      ..addAll(
+        (snapshot['pastHabitCompletionTimes']
+                as Map<String, Map<String, List<String>>>)
+            .map(
+              (k, v) => MapEntry(
+                k,
+                v.map((hk, hv) => MapEntry(hk, List<String>.from(hv))),
+              ),
+            ),
+      );
+    _pastSlotTimes
+      ..clear()
+      ..addAll(
+        (snapshot['pastSlotTimes'] as Map<String, Map<String, String>>).map(
+          (k, v) => MapEntry(k, Map<String, String>.from(v)),
+        ),
+      );
+    _retroactiveSlots
+      ..clear()
+      ..addAll(snapshot['retroactiveSlots'] as List<String>);
+    _hiddenMockTaskIds
+      ..clear()
+      ..addAll(snapshot['hiddenMockTaskIds'] as List<String>);
+    _completedMockTaskIds
+      ..clear()
+      ..addAll(snapshot['completedMockTaskIds'] as List<String>);
+    customTimeSlots
+      ..clear()
+      ..addAll(snapshot['customTimeSlots'] as List<String>);
+    configuredRoutineTimeLabels
+      ..clear()
+      ..addAll(snapshot['configuredRoutineTimeLabels'] as List<String>);
+    routineTimes
+      ..clear()
+      ..addAll(snapshot['routineTimes'] as Map<String, String>);
+    isDevSimulationMode = snapshot['isDevSimulationMode'] as bool;
+    gentleAttempts = snapshot['gentleAttempts'] as int;
+    returnedCount = snapshot['returnedCount'] as int;
+    mascotStageIndex = snapshot['mascotStageIndex'] as int;
+    mascotQuoteIndex = snapshot['mascotQuoteIndex'] as int;
 
     notifyListeners();
   }

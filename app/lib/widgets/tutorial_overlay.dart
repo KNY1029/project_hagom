@@ -977,14 +977,20 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
                           onPressed: () async {
-                            if (!widget.preserveDataOnFinish) {
+                            if (widget.preserveDataOnFinish) {
+                              await _state.restoreAfterTutorialReplay();
+                            } else {
                               await _state.finishTutorialCleanSlate();
                             }
-                            widget.onFinishTutorial();
+                            if (mounted) {
+                              widget.onFinishTutorial();
+                            }
                           },
-                          child: const Text(
-                            '내 기록 시작하기',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          child: Text(
+                            widget.preserveDataOnFinish
+                                ? '내 기록으로 돌아가기'
+                                : '내 기록 시작하기',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                         ),
                       ),
