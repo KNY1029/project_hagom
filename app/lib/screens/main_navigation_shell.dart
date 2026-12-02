@@ -39,6 +39,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   int _currentIndex = 0;
   bool _isTutorialActive = false;
   OverlayEntry? _tutorialOverlayEntry;
+  final TutorialWalkthroughController _tutorialController =
+      TutorialWalkthroughController();
 
   @override
   void initState() {
@@ -47,6 +49,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     if (widget.startWithTutorial) {
       _isTutorialActive = true;
       _currentIndex = 0;
+      _tutorialController.reset(initialTabIndex: 0);
     }
     final state = AppStateManager();
     state.addListener(_onStateChanged);
@@ -61,9 +64,13 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     final overlay = Overlay.of(context, rootOverlay: true);
     final entry = OverlayEntry(
       builder: (_) => TutorialOverlay(
+        controller: _tutorialController,
         preserveDataOnFinish: widget.preserveDataOnTutorialFinish,
         onSwitchTab: (tabIdx) {
-          if (mounted) setState(() => _currentIndex = tabIdx);
+          if (mounted) {
+            setState(() => _currentIndex = tabIdx);
+            _tutorialController.currentTabIndex = tabIdx;
+          }
         },
         onFinishTutorial: _finishTutorial,
       ),
@@ -72,14 +79,27 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     overlay.insert(entry);
   }
 
+  void _bringTutorialOverlayToTop() {
+    if (!mounted || !_isTutorialActive || _tutorialOverlayEntry == null) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    _tutorialOverlayEntry!.remove();
+    overlay.insert(_tutorialOverlayEntry!);
+  }
+
   void _finishTutorial() {
+    _bubbleTimer?.cancel();
     // 설정/방/위젯 쇼룸 위에서 종료해도 메인 첫 화면으로 한 번에 복귀한다.
     if (mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
     _tutorialOverlayEntry?.remove();
     _tutorialOverlayEntry = null;
-    if (mounted) setState(() => _isTutorialActive = false);
+    if (mounted) {
+      setState(() {
+        _isTutorialActive = false;
+        _isBubbleVisible = false;
+      });
+    }
   }
 
   void _onStateChanged() {
@@ -117,6 +137,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   void dispose() {
     _tutorialOverlayEntry?.remove();
     _tutorialOverlayEntry = null;
+    _tutorialController.dispose();
     AppStateManager().removeListener(_onStateChanged);
     _bubbleTimer?.cancel();
     super.dispose();
@@ -142,6 +163,15 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     });
 
     _bubbleTimer?.cancel();
+    if (_isTutorialActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isTutorialActive) {
+          _tutorialController.notifyBubbleShown();
+        }
+      });
+      return;
+    }
+
     _bubbleTimer = Timer(const Duration(seconds: 4), () {
       if (mounted) {
         setState(() {
@@ -157,9 +187,23 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     setState(() {
       _isBubbleVisible = false;
     });
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const CompanionRoomScreen()),
-    );
+    if (_isTutorialActive) {
+      _tutorialController.notifyEnteredCompanionRoom();
+    }
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(builder: (context) => const CompanionRoomScreen()),
+        )
+        .then((_) {
+          if (mounted && _isTutorialActive) {
+            _tutorialController.notifyExitedCompanionRoom();
+          }
+        });
+    if (_isTutorialActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _bringTutorialOverlayToTop();
+      });
+    }
   }
 
   @override
@@ -264,6 +308,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     opacity: _isBubbleVisible ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 150),
                     child: Container(
+                      key: TutorialKeys.headerBubbleKey,
                       constraints: const BoxConstraints(
                         maxWidth: 340,
                       ), // 넉넉하게 확장하여 두 줄 줄바꿈 방지!
@@ -321,11 +366,15 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           highlightColor: Colors.transparent, // 터치 시 배경 하이라이트 번짐 제거
         ),
         child: BottomNavigationBar(
+          key: TutorialKeys.bottomNavBarKey,
           currentIndex: _currentIndex,
           onTap: (index) {
             setState(() {
               _currentIndex = index;
             });
+            if (_isTutorialActive) {
+              _tutorialController.notifyTabChanged(index);
+            }
           },
           type: BottomNavigationBarType.fixed,
           enableFeedback: false,

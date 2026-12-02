@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 import '../constants/app_colors.dart';
+import '../state/app_state_manager.dart';
 
 /// 🐻 [하곰이 올클리어 축하 플로팅 오버레이]
 /// - 화면 전체를 가리지 않고 뒤쪽 탭 내용이 은은하게 비치는 반투명 배경
@@ -25,6 +26,11 @@ class HagomCelebrationOverlay {
   }) {
     AssetImage(assetPath).evict();
     final uniquePlayKey = UniqueKey();
+
+    final state = AppStateManager();
+    if (state.isTutorialDemoMode) {
+      state.setTutorialCelebrationOverlayOpen(true);
+    }
 
     showGeneralDialog(
       context: context,
@@ -54,7 +60,11 @@ class HagomCelebrationOverlay {
           ),
         );
       },
-    );
+    ).whenComplete(() {
+      if (state.isTutorialCelebrationOverlayOpen) {
+        state.setTutorialCelebrationOverlayOpen(false);
+      }
+    });
   }
 }
 

@@ -160,7 +160,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
     return TimeOfDay(hour: hour, minute: minute);
   }
 
-  void _showCalendarLegend() {
+  Future<void> _showCalendarLegend() async {
     // 다크모드 여부 판단 (전색맹 포함 모든 테마 대응)
     final bool isDarkLegend = AppColors.background == AppColors.darkTheme.background ||
         (AppColors.achromatopsiaModeEnabled &&
@@ -262,7 +262,11 @@ class _CalendarTabViewState extends State<CalendarTabView> {
       ),
     );
 
-    showDialog<void>(
+    if (_state.isTutorialDemoMode) {
+      _state.setTutorialCalendarLegendDialogOpen(true);
+    }
+
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('달력 표시 안내'),
@@ -300,6 +304,10 @@ class _CalendarTabViewState extends State<CalendarTabView> {
         ],
       ),
     );
+
+    if (_state.isTutorialDemoMode) {
+      _state.markTutorialCalendarLegendViewed();
+    }
   }
 
   // 🌟 [전체 달 공통 완료 초록 컬러]: 5월의 싱그럽고 선명한 에메랄드 그린 (Emerald 600 #059669)으로 통일!
@@ -1497,6 +1505,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
 
         // 2. 6안 캘린더 그리드 컨테이너
         Container(
+          key: TutorialKeys.calendarCardKey,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.cardSurface,

@@ -2669,6 +2669,9 @@ class AppStateManager extends ChangeNotifier {
       final item = selected.firstWhere((med) => med.id == ids[i]);
       _medications.insert(slots[i].clamp(0, _medications.length), item);
     }
+    if (isTutorialDemoMode) {
+      tutorialReorderCount++;
+    }
     notifyListeners();
   }
 
@@ -3156,6 +3159,32 @@ class AppStateManager extends ChangeNotifier {
   }
 
   Map<String, dynamic>? _tutorialReplaySnapshot;
+  int tutorialReorderCount = 0;
+  bool isTutorialCalendarLegendDialogOpen = false;
+  bool tutorialCalendarLegendViewed = false;
+  bool isTutorialCelebrationOverlayOpen = false;
+  int tutorialRoomCompanionTapCount = 0;
+
+  void setTutorialCalendarLegendDialogOpen(bool open) {
+    isTutorialCalendarLegendDialogOpen = open;
+    notifyListeners();
+  }
+
+  void markTutorialCalendarLegendViewed() {
+    isTutorialCalendarLegendDialogOpen = false;
+    tutorialCalendarLegendViewed = true;
+    notifyListeners();
+  }
+
+  void setTutorialCelebrationOverlayOpen(bool open) {
+    isTutorialCelebrationOverlayOpen = open;
+    notifyListeners();
+  }
+
+  void incrementTutorialRoomCompanionTap() {
+    tutorialRoomCompanionTapCount++;
+    notifyListeners();
+  }
 
   // 🌟 [온보딩 튜토리얼용 체험 데이터 세팅]
   // - 튜토리얼 시작 시에는 처방약 1개와 습관을 세팅하여 추가 모달 체험을 준비!
@@ -3170,6 +3199,11 @@ class AppStateManager extends ChangeNotifier {
     _retroactiveSlots.clear();
     _hiddenMockTaskIds.clear();
     _completedMockTaskIds.clear();
+    tutorialReorderCount = 0;
+    isTutorialCalendarLegendDialogOpen = false;
+    tutorialCalendarLegendViewed = false;
+    isTutorialCelebrationOverlayOpen = false;
+    tutorialRoomCompanionTapCount = 0;
 
     _initTutorialDemoData();
     isTutorialDemoMode = true;

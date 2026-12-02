@@ -201,6 +201,7 @@ class _MedsTabViewState extends State<MedsTabView> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return Container(
+              key: _state.isTutorialDemoMode ? TutorialKeys.medModalSheetKey : null,
               margin: const EdgeInsets.only(bottom: 8, left: 12, right: 12),
               padding: EdgeInsets.only(
                 top: 20,
@@ -219,7 +220,9 @@ class _MedsTabViewState extends State<MedsTabView> {
                   ),
                 ],
               ),
-              child: SingleChildScrollView(
+              child: Material(
+                type: MaterialType.transparency,
+                child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,6 +420,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                             child: SizedBox(
                               height: 44,
                               child: ElevatedButton(
+                                key: TutorialKeys.medNextStepBtnKey,
                                 onPressed: () {
                                   if (nameCtrl.text.trim().isEmpty) return;
                                   setModalState(() {
@@ -1603,6 +1607,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                   ],
                 ),
               ),
+              ),
             );
           },
         );
@@ -2038,28 +2043,35 @@ class _MedsTabViewState extends State<MedsTabView> {
 
         // 1. 오늘의 복약 카드들
         if (todayMeds.isNotEmpty)
-          ReorderableListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            buildDefaultDragHandles: false,
-            proxyDecorator: (child, index, animation) => child,
-            itemCount: todayMeds.length,
-            onReorder: (oldIndex, newIndex) {
-              if (newIndex > oldIndex) newIndex--;
-              _state.reorderMedications(
-                todayMeds.map((med) => med.id).toList(),
-                oldIndex,
-                newIndex,
-              );
-            },
-            itemBuilder: (context, index) {
-              final med = todayMeds[index];
-              return ReorderableDelayedDragStartListener(
-                key: ValueKey('med_${med.id}'),
-                index: index,
-                child: _buildMedCard(med, isFirstCard: index == 0),
-              );
-            },
+          KeyedSubtree(
+            key: TutorialKeys.medListKey,
+            child: ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              proxyDecorator: (child, index, animation) => child,
+              itemCount: todayMeds.length,
+              onReorder: (oldIndex, newIndex) {
+                if (newIndex > oldIndex) newIndex--;
+                _state.reorderMedications(
+                  todayMeds.map((med) => med.id).toList(),
+                  oldIndex,
+                  newIndex,
+                );
+              },
+              itemBuilder: (context, index) {
+                final med = todayMeds[index];
+                return ReorderableDelayedDragStartListener(
+                  key: ValueKey('med_${med.id}'),
+                  index: index,
+                  child: _buildMedCard(
+                    med,
+                    isFirstCard: index == 0,
+                    isSecondCard: index == 1,
+                  ),
+                );
+              },
+            ),
           ),
 
         // 2. 오늘은 아니지만 관리 중인 약 (구차한 제목 없이 얇고 조용한 1줄 아이템만 바로 노출!)
@@ -2096,7 +2108,9 @@ class _MedsTabViewState extends State<MedsTabView> {
           height: 42,
           child: OutlinedButton(
             key: TutorialKeys.medAddBtnKey,
-            onPressed: () => _showMedEditModal(),
+            onPressed: () => _showMedEditModal(
+              isTutorialDemoPrefill: _state.isTutorialDemoMode,
+            ),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: AppColors.primaryPurple, width: 1.0),
               shape: RoundedRectangleBorder(
@@ -2240,7 +2254,11 @@ class _MedsTabViewState extends State<MedsTabView> {
   }
 
   // 1약 1카드 구조
-  Widget _buildMedCard(MedicationItem med, {bool isFirstCard = false}) {
+  Widget _buildMedCard(
+    MedicationItem med, {
+    bool isFirstCard = false,
+    bool isSecondCard = false,
+  }) {
     final isAsNeeded = med.recurrenceSummary == '필요 시';
     final isAllDone = !isAsNeeded && med.isAllCompleted;
     final isSkipped = med.skipReason != null;
@@ -2256,7 +2274,9 @@ class _MedsTabViewState extends State<MedsTabView> {
     }).toList();
 
     return Container(
-      key: isFirstCard ? TutorialKeys.medFirstCardKey : null,
+      key: isFirstCard
+          ? TutorialKeys.medFirstCardKey
+          : (isSecondCard ? TutorialKeys.medSecondCardKey : null),
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: isSkipped ? AppColors.inputSurface : AppColors.cardSurface,

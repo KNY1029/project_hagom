@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hagom_app/models/medication_item.dart';
+import 'package:hagom_app/screens/main_navigation_shell.dart';
 import 'package:hagom_app/state/app_state_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,5 +72,105 @@ void main() {
     expect(state.habits.single.id, originalHabitId);
     expect(state.habits.single.title, '실제 습관');
     expect(state.habits.single.currentCount, 0);
+  });
+
+  testWidgets('인터랙티브 가이드가 결과 확인 단계, 실제 약 추가 모달, 수동 탭 전환 순서로 진행된다', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    Future<void> settleFrame() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await tester.pump();
+    }
+
+    SharedPreferences.setMockInitialValues({});
+    final state = AppStateManager();
+    await state.ensureInitialized();
+    await state.setupTutorialDemoData();
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MainNavigationShell(
+          startWithTutorial: true,
+          preserveDataOnTutorialFinish: true,
+        ),
+      ),
+    );
+    await settleFrame();
+
+    // Step 0: '지금 복용' 실제 버튼 터치
+    expect(find.text('오늘의 복약 체크'), findsOneWidget);
+    await tester.tap(find.text('지금 복용'));
+    await settleFrame();
+
+    // 올클리어 축하 다이얼로그가 열렸다면 닫아 결과 화면 확인
+    if (find.text('오늘 복약 모두 완료!').evaluate().isNotEmpty) {
+      await tester.tapAt(const Offset(20, 20));
+      await settleFrame();
+    }
+
+    // 결과를 본 뒤 '다음으로'를 누르기 전까지 Step 1로 자동 이동하지 않아야 함
+    expect(find.text('복약이 기록되었어요'), findsOneWidget);
+    expect(find.text('카드 눌러서 메뉴 펼치기'), findsNothing);
+    await tester.tap(find.text('다음으로'));
+    await settleFrame();
+
+    // Step 1: 실제 약 카드 탭 -> 상세 메뉴 펼침 결과 확인
+    expect(find.text('카드 눌러서 메뉴 펼치기'), findsOneWidget);
+    await tester.tap(find.text('처방약 (예시)'));
+    await settleFrame();
+    expect(find.text('카드 상세 메뉴가 펼쳐졌어요'), findsOneWidget);
+    await tester.tap(find.text('다음으로'));
+    await settleFrame();
+
+    // Step 2: 실제 '새 복약 추가' 버튼 탭 -> 실제 모달이 예시 데이터와 함께 열림
+    expect(find.text('새로운 복약 등록'), findsOneWidget);
+    await tester.tap(find.text('새 복약 추가'));
+    await settleFrame();
+
+    expect(find.text('새로운 약 추가'), findsOneWidget);
+    expect(find.text('일반 영양제 (예시)'), findsOneWidget);
+    expect(find.text('실제 약 추가 화면 체험'), findsOneWidget);
+
+    // 실제 모달 1단계 -> 2단계
+    await tester.tap(find.text('복용 시간 설정 ➔'));
+    await settleFrame();
+    expect(find.text('복용 주기 및 시간 확인'), findsOneWidget);
+
+    // 실제 모달 '약 추가 완료' -> 등록 결과 확인
+    await tester.tap(find.text('약 추가 완료'));
+    await settleFrame();
+    expect(find.text('새로운 약이 추가되었어요'), findsOneWidget);
+    expect(state.medications.length, 2);
+
+    await tester.tap(find.text('다음으로'));
+    await settleFrame();
+
+    // Step 3: 순서 변경 단계 (수동 드래그/재정렬 반영 시 결과 확인으로 이동)
+    expect(find.text('꾹 눌러서 순서 바꾸기'), findsOneWidget);
+    state.reorderMedications(
+      state.medications.map((m) => m.id).toList(),
+      0,
+      1,
+    );
+    await settleFrame();
+    expect(find.text('순서가 변경되었어요'), findsOneWidget);
+
+    await tester.tap(find.text('다음으로'));
+    await settleFrame();
+
+    // Step 4: 습관 탭으로 자동 이동하지 않고 '습관' 탭 터치를 유도함
+    expect(find.text('작은 습관 탭으로 이동하기'), findsOneWidget);
+    expect(find.text('대기 ➔ 조금 실천'), findsNothing);
+
+    await tester.tap(find.text('습관'));
+    await settleFrame();
+    expect(find.text('대기 ➔ 조금 실천'), findsOneWidget);
   });
 }

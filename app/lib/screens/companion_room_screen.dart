@@ -47,6 +47,9 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
     setState(() {
       _currentQuote = HagomDialogue.getRandomRoomQuote(_currentQuote, userName: _state.userNickname);
     });
+    if (_state.isTutorialDemoMode) {
+      _state.incrementTutorialRoomCompanionTap();
+    }
   }
 
   @override
@@ -131,6 +134,7 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
               const SizedBox(height: 20),
               // 응원 말풍선 카드 (가장 긴 '안녕! 오늘도 찾아와줘서...' 크기로 고정하여 들썩임 방지)
               Container(
+                key: TutorialKeys.roomQuoteCardKey,
                 height: 110,
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
