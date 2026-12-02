@@ -37,6 +37,7 @@ class CelebrationToast {
           decoration: BoxDecoration(
             color: AppColors.cardSurface,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primaryPurple.withValues(alpha: 0.35), width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.08),
