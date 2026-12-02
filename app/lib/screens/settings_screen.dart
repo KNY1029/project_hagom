@@ -915,7 +915,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
-                          Icons.checklist,
+                          Icons.delete_sweep_outlined,
                           color: AppColors.partialOrange,
                           size: 20,
                         ),

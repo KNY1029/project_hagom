@@ -1258,52 +1258,60 @@ class _HabitsTabViewState extends State<HabitsTabView> {
                   ),
                   const SizedBox(width: 8),
 
-                  // 우측 상태 버튼 (76x32dp)
-                  GestureDetector(
-                    onTap: () {
-                      if (isDoneToday) {
-                        CelebrationToast.show(
-                          context,
-                          title: '오늘 이미 완료한 습관이에요',
-                          message: '\'${habit.title}\' 실천을 되돌릴까요?',
-                          actionLabel: '되돌리기',
-                          onAction: () {
-                            _state.undoHabitProgress(habit.id);
-                            CelebrationToast.show(
-                              context,
-                              title: '되돌리기 완료',
-                              message: '\'${habit.title}\' 실천을 되돌렸어요.',
-                            );
-                          },
-                        );
-                      } else {
-                        final advanced = _state.advanceHabitProgress(habit.id);
-                        if (advanced) {
+                  // 우측 상태 버튼 (76x32dp, 큰 글꼴 확대 시 자동 확장)
+                  Semantics(
+                    button: true,
+                    label: '${habit.title} 상태: $statusButtonText',
+                    child: GestureDetector(
+                      onTap: () {
+                        if (isDoneToday) {
                           CelebrationToast.show(
                             context,
-                            title: '주간 습관 실천 완료',
-                            message: '\'${habit.title}\' 이번 주 목표에 한 걸음 다가갔어요!',
+                            title: '오늘 이미 완료한 습관이에요',
+                            message: '\'${habit.title}\' 실천을 되돌릴까요?',
+                            actionLabel: '되돌리기',
+                            onAction: () {
+                              _state.undoHabitProgress(habit.id);
+                              CelebrationToast.show(
+                                context,
+                                title: '되돌리기 완료',
+                                message: '\'${habit.title}\' 실천을 되돌렸어요.',
+                              );
+                            },
                           );
+                        } else {
+                          final advanced = _state.advanceHabitProgress(habit.id);
+                          if (advanced) {
+                            CelebrationToast.show(
+                              context,
+                              title: '주간 습관 실천 완료',
+                              message: '\'${habit.title}\' 이번 주 목표에 한 걸음 다가갔어요!',
+                            );
+                          }
                         }
-                      }
-                    },
-                    child: SizedBox(
-                      width: 76,
-                      height: 32,
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: getStatusBg(),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: getStatusBorder()),
-                        ),
-                        child: Text(
-                          statusButtonText,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: getStatusColor(),
+                      },
+                      child: ConstrainedBox(
+                        constraints: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                            ? const BoxConstraints(minWidth: 76, maxWidth: 112, minHeight: 32)
+                            : const BoxConstraints.tightFor(width: 76, height: 32),
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                              ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                              : EdgeInsets.zero,
+                          decoration: BoxDecoration(
+                            color: getStatusBg(),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: getStatusBorder()),
+                          ),
+                          child: Text(
+                            statusButtonText,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: getStatusColor(),
+                            ),
                           ),
                         ),
                       ),
@@ -1383,31 +1391,35 @@ class _HabitsTabViewState extends State<HabitsTabView> {
               ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Row(
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => _showHabitEditModal(habit: habit),
-                    child: Text(
-                      '정보 수정',
-                      style: TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Spacer(),
-                  if (habit.score > 0.0 || weeklyRecords.isNotEmpty)
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => _showHabitEditModal(habit: habit),
+                      child: Text(
+                        '정보 수정',
+                        style: TextStyle(
+                          color: AppColors.primaryPurple,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (habit.score > 0.0 || weeklyRecords.isNotEmpty)
+                      TextButton(
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
@@ -1445,7 +1457,8 @@ class _HabitsTabViewState extends State<HabitsTabView> {
                         ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -2264,6 +2277,7 @@ class _HabitsTabViewState extends State<HabitsTabView> {
       }
     }
 
+    final bool boldText = MediaQuery.boldTextOf(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
@@ -2283,32 +2297,39 @@ class _HabitsTabViewState extends State<HabitsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    '오늘 습관',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      '오늘 습관',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: boldText ? FontWeight.bold : FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$total개 중 ${formatScore(score)}개',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryPurple,
+                    Text(
+                      '$total개 중 ${formatScore(score)}개',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: boldText ? FontWeight.bold : FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: AppColors.primaryPurple,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${(rate * 100).toInt()}%',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                   color: AppColors.primaryPurple,
                 ),
               ),
@@ -2491,83 +2512,91 @@ class _HabitsTabViewState extends State<HabitsTabView> {
 
                   const SizedBox(width: 8),
 
-                  // 🔒 [우측 상태 칩: 76x32dp 복약 탭과 칼정렬]
-                  GestureDetector(
-                    onTap: () {
-      final todayHabits = _state.habits
-          .where((h) => h.isDueToday && h.countsTowardDailyCompletion)
-                          .toList();
-                      final wasAllHabitsDoneBefore =
-                          todayHabits.isNotEmpty &&
-                          todayHabits.every((h) => h.score >= 1.0);
-                      final advanced = _state.advanceHabitProgress(habit.id);
-                      if (advanced) {
-                        final isAllHabitsDoneNow =
+                  // 🔒 [우측 상태 칩: 76x32dp 복약 탭과 칼정렬, 큰 글꼴 확대 시 자동 확장]
+                  Semantics(
+                    button: true,
+                    label: '${habit.title} 상태: ${habit.statusLabel}',
+                    child: GestureDetector(
+                      onTap: () {
+        final todayHabits = _state.habits
+            .where((h) => h.isDueToday && h.countsTowardDailyCompletion)
+                            .toList();
+                        final wasAllHabitsDoneBefore =
                             todayHabits.isNotEmpty &&
                             todayHabits.every((h) => h.score >= 1.0);
-                        if (!wasAllHabitsDoneBefore && isAllHabitsDoneNow) {
-                          // 🎉 오늘 하루 해야 하는 모든 습관 100% 올클리어! 축하 오버레이 팝업 등장!
-                          HagomCelebrationOverlay.show(
-                            context,
-                            assetPath: AppAssets.habitsAllDoneWebp,
-                            title: '오늘 습관 모두 실천 완료!',
-                            subtitle: '스스로와의 약속을 멋지게 지켜내셨어요.',
-                          );
-                        } else if (habit.score >= 1.0) {
-                          CelebrationToast.show(
-                            context,
-                            title: '습관 실천 완료',
-                            message: '\'${habit.title}\' 목표를 달성했어요. 훌륭해요.',
-                          );
-                        } else if (habit.score > 0.0) {
-                          CelebrationToast.show(
-                            context,
-                            title: '작은 발걸음 성공',
-                            message: '조금이라도 실천한 것이 정말 큰 의미가 있어요.',
-                          );
-                        }
-                      } else {
-                        // 이미 완료된 상태에서 다시 눌렀을 때 토스트 안에서 바로 1초 되돌리기 지원!
-                        CelebrationToast.show(
-                          context,
-                          title: '이미 완료한 습관이에요',
-                          message: '\'${habit.title}\' 목표를 달성한 상태예요.',
-                          actionLabel: '되돌리기',
-                          onAction: () {
-                            _state.undoHabitProgress(habit.id);
+                        final advanced = _state.advanceHabitProgress(habit.id);
+                        if (advanced) {
+                          final isAllHabitsDoneNow =
+                              todayHabits.isNotEmpty &&
+                              todayHabits.every((h) => h.score >= 1.0);
+                          if (!wasAllHabitsDoneBefore && isAllHabitsDoneNow) {
+                            // 🎉 오늘 하루 해야 하는 모든 습관 100% 올클리어! 축하 오버레이 팝업 등장!
+                            HagomCelebrationOverlay.show(
+                              context,
+                              assetPath: AppAssets.habitsAllDoneWebp,
+                              title: '오늘 습관 모두 실천 완료!',
+                              subtitle: '스스로와의 약속을 멋지게 지켜내셨어요.',
+                            );
+                          } else if (habit.score >= 1.0) {
                             CelebrationToast.show(
                               context,
-                              title: '되돌리기 완료',
-                              message: '\'${habit.title}\' 실천을 한 단계 되돌렸어요.',
+                              title: '습관 실천 완료',
+                              message: '\'${habit.title}\' 목표를 달성했어요. 훌륭해요.',
                             );
-                          },
-                        );
-                      }
-                    },
-                    child: SizedBox(
-                      key: isFirstCard ? TutorialKeys.habitFirstActionKey : null,
-                      width: 76,
-                      height: 32,
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: getStatusBg(),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: habit.score >= 1.0
-                                ? AppColors.completedBorder
-                                : (habit.score > 0.0
-                                      ? AppColors.partialBorder
-                                      : AppColors.divider),
+                          } else if (habit.score > 0.0) {
+                            CelebrationToast.show(
+                              context,
+                              title: '작은 발걸음 성공',
+                              message: '조금이라도 실천한 것이 정말 큰 의미가 있어요.',
+                            );
+                          }
+                        } else {
+                          // 이미 완료된 상태에서 다시 눌렀을 때 토스트 안에서 바로 1초 되돌리기 지원!
+                          CelebrationToast.show(
+                            context,
+                            title: '이미 완료한 습관이에요',
+                            message: '\'${habit.title}\' 목표를 달성한 상태예요.',
+                            actionLabel: '되돌리기',
+                            onAction: () {
+                              _state.undoHabitProgress(habit.id);
+                              CelebrationToast.show(
+                                context,
+                                title: '되돌리기 완료',
+                                message: '\'${habit.title}\' 실천을 한 단계 되돌렸어요.',
+                              );
+                            },
+                          );
+                        }
+                      },
+                      child: ConstrainedBox(
+                        key: isFirstCard ? TutorialKeys.habitFirstActionKey : null,
+                        constraints: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                            ? const BoxConstraints(minWidth: 76, maxWidth: 112, minHeight: 32)
+                            : const BoxConstraints.tightFor(width: 76, height: 32),
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                              ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                              : EdgeInsets.zero,
+                          decoration: BoxDecoration(
+                            color: getStatusBg(),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: habit.score >= 1.0
+                                  ? AppColors.completedBorder
+                                  : (habit.score > 0.0
+                                        ? AppColors.partialBorder
+                                        : AppColors.divider),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          habit.statusLabel,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: getStatusColor(),
+                          child: Text(
+                            habit.statusLabel,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: getStatusColor(),
+                            ),
                           ),
                         ),
                       ),
@@ -2648,30 +2677,14 @@ class _HabitsTabViewState extends State<HabitsTabView> {
               ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Row(
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => _showHabitEditModal(habit: habit),
-                    child: Text(
-                      '정보 수정',
-                      style: TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Spacer(),
-                  if (habit.score > 0.0)
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
                     TextButton(
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
@@ -2681,24 +2694,45 @@ class _HabitsTabViewState extends State<HabitsTabView> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      onPressed: () {
-                        _state.undoHabitProgress(habit.id);
-                        CelebrationToast.show(
-                          context,
-                          title: '되돌리기 완료',
-                          message: '\'${habit.title}\' 실천을 한 단계 되돌렸어요.',
-                        );
-                      },
+                      onPressed: () => _showHabitEditModal(habit: habit),
                       child: Text(
-                        '되돌리기',
+                        '정보 수정',
                         style: TextStyle(
-                          color: AppColors.warmBrown,
+                          color: AppColors.primaryPurple,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                ],
+                    if (habit.score > 0.0)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () {
+                          _state.undoHabitProgress(habit.id);
+                          CelebrationToast.show(
+                            context,
+                            title: '되돌리기 완료',
+                            message: '\'${habit.title}\' 실천을 한 단계 되돌렸어요.',
+                          );
+                        },
+                        child: Text(
+                          '되돌리기',
+                          style: TextStyle(
+                            color: AppColors.warmBrown,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

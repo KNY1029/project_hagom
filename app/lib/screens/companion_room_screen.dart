@@ -91,8 +91,10 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('●', style: TextStyle(color: AppColors.successGreen, fontSize: 10)),
-                    SizedBox(width: 6),
+                    ExcludeSemantics(
+                      child: Text('●', style: TextStyle(color: AppColors.successGreen, fontSize: 10)),
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       '오늘은 마음 편안한 날',
                       style: TextStyle(
@@ -106,29 +108,35 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
               ),
               const SizedBox(height: 24),
               // 하곰이 캐릭터 (탭 인터랙션 지원)
-              GestureDetector(
-                key: TutorialKeys.roomCompanionKey,
-                onTap: _nextQuote,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: 190,
-                      height: 190,
-                      child: Image.asset(
-                        AppAssets.companionRoomMascot,
-                        fit: BoxFit.contain,
+              Semantics(
+                button: true,
+                label: '하곰이 응원 문구 바꾸기',
+                child: GestureDetector(
+                  key: TutorialKeys.roomCompanionKey,
+                  onTap: _nextQuote,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: 190,
+                        height: 190,
+                        child: ExcludeSemantics(
+                          child: Image.asset(
+                            AppAssets.companionRoomMascot,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '하곰이를 톡톡 터치해 보세요',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
+                      const SizedBox(height: 8),
+                      Text(
+                        '하곰이를 톡톡 터치해 보세요',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -208,10 +216,22 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
                         children: [
                           Text(
                             'D+${_state.accessDayCount}',
-                            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primaryPurple),
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              color: AppColors.primaryPurple,
+                            ),
                           ),
                           const SizedBox(height: 3),
-                          Text('\uC811\uC18D\uC77C\uC218', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text(
+                            '\uC811\uC18D\uC77C\uC218',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : FontWeight.normal,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -221,7 +241,9 @@ class _CompanionRoomScreenState extends State<CompanionRoomScreen> {
               const SizedBox(height: 32),
               // 돌아가기 버튼
               OutlinedButton.icon(
-                icon: Icon(Icons.arrow_back, size: 16, color: AppColors.primaryPurple),
+                icon: ExcludeSemantics(
+                  child: Icon(Icons.arrow_back, size: 16, color: AppColors.primaryPurple),
+                ),
                 label: Text(
                   '홈으로 돌아가기',
                   style: TextStyle(
