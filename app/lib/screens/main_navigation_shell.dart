@@ -235,34 +235,46 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             tooltip: '설정',
           ),
           const SizedBox(width: 4),
-          // 🐻 상단 헤더 동반자 미니 아바타 (36x36dp)
+          // 🐻 상단 헤더 동반자 미니 아바타 (시각 크기 36x36dp, 터치 영역 44x44dp)
           // onTapDown(마우스를 누르는 찰나의 순간)을 사용하여 0.3초 대기 없이 즉각 반응하도록 개선!
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (_) => _triggerCompanionBubble(),
-              onLongPress: _goToCompanionRoom,
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Container(
-                  key: TutorialKeys.headerCompanionKey,
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.lightLavender,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.primaryPurple.withValues(alpha: 0.5),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: Image.asset(
-                      AppAssets.headerCompanionAvatar,
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
+            padding: const EdgeInsets.only(right: 12),
+            child: Semantics(
+              button: true,
+              label: '하곰이 응원 말풍선 보기, 길게 누르면 하곰이의 방 열기',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => _triggerCompanionBubble(),
+                onLongPress: _goToCompanionRoom,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        key: TutorialKeys.headerCompanionKey,
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.lightLavender,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primaryPurple.withValues(alpha: 0.5),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: ExcludeSemantics(
+                            child: Image.asset(
+                              AppAssets.headerCompanionAvatar,
+                              fit: BoxFit.contain,
+                              alignment: Alignment.center,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -300,58 +312,63 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             Positioned(
               top: 8,
               right: 16,
-              child: GestureDetector(
-                onTap: _goToCompanionRoom, // 말풍선 탭 시 방으로 이동
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: AnimatedOpacity(
-                    opacity: _isBubbleVisible ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 150),
-                    child: Container(
-                      key: TutorialKeys.headerBubbleKey,
-                      constraints: const BoxConstraints(
-                        maxWidth: 340,
-                      ), // 넉넉하게 확장하여 두 줄 줄바꿈 방지!
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.cardSurface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.primaryPurple.withValues(
-                            alpha: 0.25,
-                          ),
+              child: Semantics(
+                button: true,
+                liveRegion: true,
+                label: '$_currentBubbleMessage, 눌러서 하곰이의 방 열기',
+                child: GestureDetector(
+                  onTap: _goToCompanionRoom, // 말풍선 탭 시 방으로 이동
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: AnimatedOpacity(
+                      opacity: _isBubbleVisible ? 1.0 : 0.0,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
+                      child: Container(
+                        key: TutorialKeys.headerBubbleKey,
+                        constraints: const BoxConstraints(
+                          maxWidth: 340,
+                          minHeight: 44,
+                        ), // 넉넉하게 확장하여 두 줄 줄바꿈 방지!
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _currentBubbleMessage,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                        decoration: BoxDecoration(
+                          color: AppColors.cardSurface,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _currentBubbleMessage,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.chevron_right,
-                            size: 16,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            ExcludeSemantics(
+                              child: Icon(
+                                Icons.chevron_right,
+                                size: 16,
+                                color: AppColors.primaryPurple,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -382,12 +399,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           unselectedItemColor: AppColors.textMuted,
           backgroundColor: AppColors.cardSurface,
           elevation: 8,
-          selectedLabelStyle: const TextStyle(
+          selectedLabelStyle: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.normal,
+          unselectedLabelStyle: TextStyle(
+            fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : FontWeight.normal,
             fontSize: 12,
           ),
           items: [

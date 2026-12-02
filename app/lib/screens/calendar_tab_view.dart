@@ -1427,79 +1427,100 @@ class _CalendarTabViewState extends State<CalendarTabView> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       children: [
         // 1. 월 네비게이션 헤더
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Text(
-                  '${_currentMonth.year}년 ${_currentMonth.month}월',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  icon: Icon(
-                    Icons.chevron_left,
-                    size: 22,
-                    color: AppColors.textSecondary,
-                  ),
-                  onPressed: () => _changeMonth(-1),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                IconButton(
-                  icon: Icon(
-                    Icons.chevron_right,
-                    size: 22,
-                    color: AppColors.textSecondary,
-                  ),
-                  onPressed: () => _changeMonth(1),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '${_currentMonth.year}년 ${_currentMonth.month}월',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                  icon: Icon(Icons.today, size: 16, color: AppColors.primaryPurple),
-                  label: Text(
-                    '오늘',
-                    style: TextStyle(
-                      color: AppColors.primaryPurple,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                  const SizedBox(width: 2),
+                  IconButton(
+                    tooltip: '이전 달',
+                    icon: Icon(
+                      Icons.chevron_left,
+                      size: 22,
+                      color: AppColors.textSecondary,
+                    ),
+                    onPressed: () => _changeMonth(-1),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
                     ),
                   ),
-                  onPressed: _goToToday,
-                ),
-                IconButton(
-                  key: TutorialKeys.calendarInfoBtnKey,
-                  tooltip: '달력 표시 안내',
-                  onPressed: _showCalendarLegend,
-                  icon: const Icon(Icons.info_outline, size: 19),
-                  color: AppColors.primaryPurple,
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: 34,
-                    minHeight: 34,
+                  IconButton(
+                    tooltip: '다음 달',
+                    icon: Icon(
+                      Icons.chevron_right,
+                      size: 22,
+                      color: AppColors.textSecondary,
+                    ),
+                    onPressed: () => _changeMonth(1),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
                   ),
-                  padding: EdgeInsets.zero,
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(44, 44),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    icon: ExcludeSemantics(
+                      child: Icon(Icons.today, size: 16, color: AppColors.primaryPurple),
+                    ),
+                    label: Text(
+                      '오늘',
+                      style: TextStyle(
+                        color: AppColors.primaryPurple,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    onPressed: _goToToday,
+                  ),
+                  IconButton(
+                    key: TutorialKeys.calendarInfoBtnKey,
+                    tooltip: '달력 표시 안내',
+                    onPressed: _showCalendarLegend,
+                    icon: const Icon(Icons.info_outline, size: 19),
+                    color: AppColors.primaryPurple,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -1511,13 +1532,6 @@ class _CalendarTabViewState extends State<CalendarTabView> {
             color: AppColors.cardSurface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           child: Column(
             children: [
@@ -1866,13 +1880,6 @@ class _CalendarTabViewState extends State<CalendarTabView> {
             color: AppColors.cardSurface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1881,69 +1888,85 @@ class _CalendarTabViewState extends State<CalendarTabView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        '${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.day.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelectedDateToday
-                              ? AppColors.lightLavender
-                              : AppColors.inputSurface,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          isSelectedDateToday
-                              ? '오늘'
-                              : (isSelectedDatePast ? '지난 기록' : '예정일'),
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          '${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.day.toString().padLeft(2, '0')}',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isSelectedDateToday
-                                ? AppColors.primaryPurple
-                                : AppColors.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  // 일정 추가 버튼
-                  InkWell(
-                    onTap: () => _showTaskModal(),
-                    borderRadius: BorderRadius.circular(6),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.add,
-                            size: 16,
-                            color: AppColors.primaryPurple,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
                           ),
-                          const SizedBox(width: 2),
-                          Text(
-                            isSelectedDatePast ? '한일 추가' : '할일 추가',
+                          decoration: BoxDecoration(
+                            color: isSelectedDateToday
+                                ? AppColors.lightLavender
+                                : AppColors.inputSurface,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            isSelectedDateToday
+                                ? '오늘'
+                                : (isSelectedDatePast ? '지난 기록' : '예정일'),
                             style: TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.primaryPurple,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold,
+                              color: isSelectedDateToday
+                                  ? AppColors.primaryPurple
+                                  : AppColors.textSecondary,
                             ),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // 일정 추가 버튼
+                  Semantics(
+                    button: true,
+                    label: isSelectedDatePast ? '한일 추가' : '할일 추가',
+                    child: InkWell(
+                      onTap: () => _showTaskModal(),
+                      borderRadius: BorderRadius.circular(8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ExcludeSemantics(
+                                child: Icon(
+                                  Icons.add,
+                                  size: 16,
+                                  color: AppColors.primaryPurple,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                isSelectedDatePast ? '한일 추가' : '할일 추가',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.primaryPurple,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1970,36 +1993,44 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            taskHeaderTitle,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                      Expanded(
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 6,
+                          runSpacing: 2,
+                          children: [
+                            Text(
+                              taskHeaderTitle,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '(${selectedDayTasks.length}건)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600,
+                            Text(
+                              '(${selectedDayTasks.length}건)',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      if (selectedDayTasks.isNotEmpty)
+                      if (selectedDayTasks.isNotEmpty) ...[
+                        const SizedBox(width: 8),
                         Text(
                           '${selectedDayTasks.where((t) => !isSelectedDateFuture && t.isCompleted).length}/${selectedDayTasks.length} 완료',
                           style: TextStyle(
                             fontSize: 11.5,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                             color: AppColors.primaryPurple,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+                      ],
                     ],
                   );
                 },
@@ -2261,86 +2292,95 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                         });
                       }
                     : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '복약 현황',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // 전체 완료 여부 뱃지
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selectedMedComplete
-                                  ? AppColors.completedBg
-                                  : (selectedMedPartial
-                                        ? AppColors.partialOrange.withValues(
-                                            alpha: 0.12,
-                                          )
-                            : AppColors.inputSurface),
-                              borderRadius: BorderRadius.circular(5),
-                              border: selectedMedComplete
-                                  ? Border.all(color: AppColors.completedBorder)
-                                  : null,
-                            ),
-                            child: Text(
-                              isSelectedDateBeforeTracking ||
-                                  (!isSelectedDateFuture &&
-                                      !_state.allMedications.any(
-                                        (m) =>
-                                            !m.isArchived &&
-                                            m.isDueOn(_selectedDate) &&
-                                            m.recurrenceSummary != '필요 시' &&
-                                            m.recurrenceSummary != '오늘만',
-                                      ))
-                                  ? '기록 전'
-                                  : (isSelectedDateFuture || selectedMedRate == null
-                                        ? '기록 대기'
-                                        : (selectedMedRate >= 1.0
-                                              ? '전체 완료'
-                                              : (selectedMedRate > 0.0
-                                                    ? '일부 복용'
-                                                    : '미복용'))),
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: selectedMedComplete
-                                    ? AppColors.completedText
-                                    : (selectedMedPartial
-                                          ? AppColors.partialOrange
-                                          : AppColors.textSecondary),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text(
+                                '복약 현황',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
+                              // 전체 완료 여부 뱃지
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: selectedMedComplete
+                                      ? AppColors.completedBg
+                                      : (selectedMedPartial
+                                            ? AppColors.partialOrange.withValues(
+                                                alpha: 0.12,
+                                              )
+                                            : AppColors.inputSurface),
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: selectedMedComplete
+                                      ? Border.all(color: AppColors.completedBorder)
+                                      : null,
+                                ),
+                                child: Text(
+                                  isSelectedDateBeforeTracking ||
+                                      (!isSelectedDateFuture &&
+                                          !_state.allMedications.any(
+                                            (m) =>
+                                                !m.isArchived &&
+                                                m.isDueOn(_selectedDate) &&
+                                                m.recurrenceSummary != '필요 시' &&
+                                                m.recurrenceSummary != '오늘만',
+                                          ))
+                                      ? '기록 전'
+                                      : (isSelectedDateFuture || selectedMedRate == null
+                                            ? '기록 대기'
+                                            : (selectedMedRate >= 1.0
+                                                  ? '전체 완료'
+                                                  : (selectedMedRate > 0.0
+                                                        ? '일부 복용'
+                                                        : '미복용'))),
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: selectedMedComplete
+                                        ? AppColors.completedText
+                                        : (selectedMedPartial
+                                              ? AppColors.partialOrange
+                                              : AppColors.textSecondary),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isSelectedDatePast ||
+                            isSelectedDateToday ||
+                            isSelectedDateFuture) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            _isMedDetailsExpanded
+                                ? '접기'
+                                : (isSelectedDatePast ? '수정하기' : '확인하기'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.primaryPurple,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
-                      ),
-                      if (isSelectedDatePast ||
-                          isSelectedDateToday ||
-                          isSelectedDateFuture)
-                        Text(
-                          _isMedDetailsExpanded
-                              ? '접기'
-                              : (isSelectedDatePast ? '수정하기' : '확인하기'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primaryPurple,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -2632,70 +2672,79 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                 });
                               }
                             : null,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '습관 현황',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // 일일 습관 기준 실천 뱃지 (2.0/4개 실천 등)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isCurrentDailyComplete
-                                          ? AppColors.completedBg
-                                          : (isCurrentDailyPartial && !AppColors.achromatopsiaModeEnabled
-                                                ? AppColors.partialOrange.withValues(
-                                                    alpha: 0.12,
-                                                  )
-                                                : AppColors.inputSurface),
-                                      borderRadius: BorderRadius.circular(5),
-                                      border: isCurrentDailyComplete
-                                          ? Border.all(color: AppColors.completedBorder)
-                                          : null,
-                                    ),
-                                    child: Text(
-                                      habitHeaderBadgeText,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: isCurrentDailyComplete
-                                            ? AppColors.completedText
-                                            : (isCurrentDailyPartial && !AppColors.achromatopsiaModeEnabled
-                                                  ? AppColors.partialOrange
-                                                  : AppColors.textSecondary),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: [
+                                      Text(
+                                        '습관 현황',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
+                                      // 일일 습관 기준 실천 뱃지 (2.0/4개 실천 등)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isCurrentDailyComplete
+                                              ? AppColors.completedBg
+                                              : (isCurrentDailyPartial && !AppColors.achromatopsiaModeEnabled
+                                                    ? AppColors.partialOrange.withValues(
+                                                        alpha: 0.12,
+                                                      )
+                                                    : AppColors.inputSurface),
+                                          borderRadius: BorderRadius.circular(5),
+                                          border: isCurrentDailyComplete
+                                              ? Border.all(color: AppColors.completedBorder)
+                                              : null,
+                                        ),
+                                        child: Text(
+                                          habitHeaderBadgeText,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: isCurrentDailyComplete
+                                                ? AppColors.completedText
+                                                : (isCurrentDailyPartial && !AppColors.achromatopsiaModeEnabled
+                                                      ? AppColors.partialOrange
+                                                      : AppColors.textSecondary),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (isSelectedDatePast ||
+                                    isSelectedDateToday ||
+                                    isSelectedDateFuture) ...[
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _isHabitDetailsExpanded
+                                        ? '접기'
+                                        : (isSelectedDatePast ? '수정하기' : '확인하기'),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.primaryPurple,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ],
-                              ),
-                              if (isSelectedDatePast ||
-                                  isSelectedDateToday ||
-                                  isSelectedDateFuture)
-                                Text(
-                                  _isHabitDetailsExpanded
-                                      ? '접기'
-                                      : (isSelectedDatePast ? '수정하기' : '확인하기'),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.primaryPurple,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -2808,7 +2857,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                               child: Text(
                                                 '실천 시각: ${_state.getHabitCompletionTimesForDay(_selectedDate, habit.id).join(' · ')}',
                                                 style: TextStyle(
-                                                  fontSize: 10.5,
+                                                  fontSize: 11,
                                                   color: AppColors.textSecondary,
                                                 ),
                                               ),
@@ -2819,48 +2868,59 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                     const SizedBox(width: 8),
 
                                     // 습관 실천 소급 상태 선택 버튼 (클릭 시 확인 다이얼로그 팝업)
-                                    InkWell(
-                                      borderRadius: BorderRadius.circular(6),
-                                      onTap: isSelectedDatePast
-                                          ? () => _onHabitBadgeTap(
-                                              habit,
-                                              isFull,
-                                              isPart,
-                                            )
-                                          : (isSelectedDateToday
-                                              ? () {
-                                                  CelebrationToast.show(
-                                                    context,
-                                                    title: '오늘의 습관 실천',
-                                                    message: '오늘 습관 실천은 [습관] 탭에서 체크해 주세요.',
-                                                    actionLabel: '습관 탭으로 이동',
-                                                    onAction: () {
-                                                      _state.targetTabIndexRequested = 1;
-                                                      _state.notifyListeners();
-                                                    },
-                                                    isCompletionNotice: false,
-                                                  );
-                                                }
-                                              : null),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: bg,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: border,
-                                            width: isFull ? 1.2 : 1.0,
+                                    Semantics(
+                                      button: true,
+                                      label: '${habit.title} 상태: $label',
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(6),
+                                        onTap: isSelectedDatePast
+                                            ? () => _onHabitBadgeTap(
+                                                habit,
+                                                isFull,
+                                                isPart,
+                                              )
+                                            : (isSelectedDateToday
+                                                ? () {
+                                                    CelebrationToast.show(
+                                                      context,
+                                                      title: '오늘의 습관 실천',
+                                                      message: '오늘 습관 실천은 [습관] 탭에서 체크해 주세요.',
+                                                      actionLabel: '습관 탭으로 이동',
+                                                      onAction: () {
+                                                        _state.targetTabIndexRequested = 1;
+                                                        _state.notifyListeners();
+                                                      },
+                                                      isCompletionNotice: false,
+                                                    );
+                                                  }
+                                                : null),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            minHeight: 44,
+                                            minWidth: 56,
                                           ),
-                                        ),
-                                        child: Text(
-                                          label,
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: textCol,
+                                          child: Container(
+                                            alignment: Alignment.center,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: bg,
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: border,
+                                                width: isFull ? 1.2 : 1.0,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              label,
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: textCol,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -2909,7 +2969,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                   child: Text(
                                     weeklyBadgeText,
                                     style: TextStyle(
-                                      fontSize: 10.5,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                       color: isAllWeeklyComplete
                                           ? AppColors.completedText
@@ -3008,7 +3068,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                               child: Text(
                                                 weeklyStatusNote,
                                                 style: TextStyle(
-                                                  fontSize: 10.5,
+                                                  fontSize: 11,
                                                   fontWeight: FontWeight.w600,
                                                   color: AppColors.primaryPurple,
                                                 ),
@@ -3025,7 +3085,7 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                               child: Text(
                                                 '실천 시각: ${_state.getHabitCompletionTimesForDay(_selectedDate, habit.id).join(' · ')}',
                                                 style: TextStyle(
-                                                  fontSize: 10.5,
+                                                  fontSize: 11,
                                                   color: AppColors.textSecondary,
                                                 ),
                                               ),
@@ -3036,48 +3096,59 @@ class _CalendarTabViewState extends State<CalendarTabView> {
                                     const SizedBox(width: 8),
 
                                     // 주간 습관 실천 상태 선택 버튼
-                                    InkWell(
-                                      borderRadius: BorderRadius.circular(6),
-                                      onTap: isSelectedDatePast
-                                          ? () => _onHabitBadgeTap(
-                                              habit,
-                                              isFull,
-                                              isPart,
-                                            )
-                                          : (isSelectedDateToday
-                                              ? () {
-                                                  CelebrationToast.show(
-                                                    context,
-                                                    title: '오늘의 습관 실천',
-                                                    message: '오늘 습관 실천은 [습관] 탭에서 체크해 주세요.',
-                                                    actionLabel: '습관 탭으로 이동',
-                                                    onAction: () {
-                                                      _state.targetTabIndexRequested = 1;
-                                                      _state.notifyListeners();
-                                                    },
-                                                    isCompletionNotice: false,
-                                                  );
-                                                }
-                                              : null),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: bg,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: border,
-                                            width: isFull || isWeeklyComplete ? 1.2 : 1.0,
+                                    Semantics(
+                                      button: true,
+                                      label: '${habit.title} 상태: $label',
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(6),
+                                        onTap: isSelectedDatePast
+                                            ? () => _onHabitBadgeTap(
+                                                habit,
+                                                isFull,
+                                                isPart,
+                                              )
+                                            : (isSelectedDateToday
+                                                ? () {
+                                                    CelebrationToast.show(
+                                                      context,
+                                                      title: '오늘의 습관 실천',
+                                                      message: '오늘 습관 실천은 [습관] 탭에서 체크해 주세요.',
+                                                      actionLabel: '습관 탭으로 이동',
+                                                      onAction: () {
+                                                        _state.targetTabIndexRequested = 1;
+                                                        _state.notifyListeners();
+                                                      },
+                                                      isCompletionNotice: false,
+                                                    );
+                                                  }
+                                                : null),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            minHeight: 44,
+                                            minWidth: 56,
                                           ),
-                                        ),
-                                        child: Text(
-                                          label,
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: textCol,
+                                          child: Container(
+                                            alignment: Alignment.center,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: bg,
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: border,
+                                                width: isFull || isWeeklyComplete ? 1.2 : 1.0,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              label,
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: textCol,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),

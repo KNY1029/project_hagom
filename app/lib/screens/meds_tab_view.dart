@@ -1651,7 +1651,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
-                      slot.isSkipped ? Icons.remove_circle_outline : Icons.check_circle,
+                      slot.isSkipped ? Icons.pause_circle_outline : Icons.medication_rounded,
                       size: 18,
                       color: slot.isSkipped
                           ? AppColors.warmBrown
@@ -1714,8 +1714,6 @@ class _MedsTabViewState extends State<MedsTabView> {
                   subtitle: med.skipReason?.trim().isNotEmpty == true
                       ? Text(
                           med.skipReason!.trim(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.textSecondary,
@@ -2105,25 +2103,28 @@ class _MedsTabViewState extends State<MedsTabView> {
         const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,
-          height: 42,
-          child: OutlinedButton(
-            key: TutorialKeys.medAddBtnKey,
-            onPressed: () => _showMedEditModal(
-              isTutorialDemoPrefill: _state.isTutorialDemoMode,
-            ),
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: AppColors.primaryPurple, width: 1.0),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: OutlinedButton(
+              key: TutorialKeys.medAddBtnKey,
+              onPressed: () => _showMedEditModal(
+                isTutorialDemoPrefill: _state.isTutorialDemoMode,
               ),
-              backgroundColor: AppColors.cardSurface,
-            ),
-            child: Text(
-              '새 복약 추가',
-              style: TextStyle(
-                color: AppColors.primaryPurple,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                side: BorderSide(color: AppColors.primaryPurple, width: 1.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                backgroundColor: AppColors.cardSurface,
+              ),
+              child: Text(
+                '새 복약 추가',
+                style: TextStyle(
+                  color: AppColors.primaryPurple,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -2182,53 +2183,54 @@ class _MedsTabViewState extends State<MedsTabView> {
     final completed = _state.completedDoseSlots;
     final rate = total == 0 ? 0.0 : (completed / total);
 
+    final bool boldText = MediaQuery.boldTextOf(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    '오늘 복약',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      '오늘 복약',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: boldText ? FontWeight.bold : FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    total == 0 ? '등록된 약이 없어요' : '$total회 중 $completed회',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: total == 0
-                          ? AppColors.textSecondary
-                          : AppColors.primaryPurple,
+                    Text(
+                      total == 0 ? '등록된 약이 없어요' : '$total회 중 $completed회',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: boldText ? FontWeight.bold : FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: total == 0
+                            ? AppColors.textSecondary
+                            : AppColors.primaryPurple,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 total == 0 ? '0%' : '${(rate * 100).toInt()}%',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                   color: total == 0
                       ? AppColors.textSecondary
                       : AppColors.primaryPurple,
@@ -2287,13 +2289,6 @@ class _MedsTabViewState extends State<MedsTabView> {
               : AppColors.divider.withValues(alpha: 0.6),
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 6,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -2308,18 +2303,22 @@ class _MedsTabViewState extends State<MedsTabView> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.check_circle_outline,
-                    size: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    '이번 복용을 건너뛰었어요 · 다음 복용에 집중해요',
-                    style: TextStyle(
-                      fontSize: 11,
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.pause_circle_outline,
+                      size: 14,
                       color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '이번 복용을 건너뛰었어요 · 다음 복용에 집중해요',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -2384,7 +2383,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                               child: Text(
                                 med.recurrenceSummary,
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: 11,
                                   color: AppColors.primaryPurple,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2404,7 +2403,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                                 child: Text(
                                   med.durationSummary,
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 11,
                                     color: AppColors.textSecondary,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -2425,7 +2424,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                                 child: Text(
                                   '처방',
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 11,
                                     color: AppColors.warmBrown,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -2450,11 +2449,18 @@ class _MedsTabViewState extends State<MedsTabView> {
                               .map((entry) {
                                 final idx = entry.key;
                                 final slot = entry.value;
-                                return MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
+                                return Semantics(
+                                  button: true,
+                                  label: slot.isSkipped
+                                      ? '${med.name} ${slot.label} 건너뜀 ${slot.skippedTime?.split(' ').last ?? ''}'
+                                      : (slot.isCompleted
+                                            ? '${med.name} ${slot.label} 복용 완료'
+                                            : '${med.name} ${slot.label} 복용 기록'),
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () {
                                       if (!slot.isCompleted &&
                                           !slot.isSkipped) {
                                         final todayMeds = _state.medications
@@ -2505,11 +2511,13 @@ class _MedsTabViewState extends State<MedsTabView> {
                                         _showSlotActionSheet(med, idx, slot);
                                       }
                                     },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(minHeight: 36),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 6,
+                                        ),
                                       decoration: BoxDecoration(
                                         color: slot.isCompleted
                                             ? AppColors.completedBg
@@ -2555,6 +2563,8 @@ class _MedsTabViewState extends State<MedsTabView> {
                                               : null,
                                         ),
                                       ),
+                                      ),
+                                      ),
                                     ),
                                   ),
                                 );
@@ -2567,9 +2577,14 @@ class _MedsTabViewState extends State<MedsTabView> {
 
                   const SizedBox(width: 8),
 
-                  // 🔒 [우측 완전 고정 액션 버튼 (76x32dp)]:
-                  GestureDetector(
-                    onTap: () {
+                  // 🔒 [우측 액션 버튼 (최소 44dp 터치 영역 및 글꼴 확대 대응)]
+                  Semantics(
+                    button: true,
+                    label: isAllDone
+                        ? '${med.name} 복약 완료됨, 다시 누르면 마지막 회차 되돌리기'
+                        : '${med.name} 지금 복용 기록',
+                    child: GestureDetector(
+                      onTap: () {
                       if (!isAllDone) {
                         final todayMeds = _state.medications
                             .where((m) => m.isDueToday)
@@ -2626,12 +2641,19 @@ class _MedsTabViewState extends State<MedsTabView> {
                         );
                       }
                     },
-                    child: SizedBox(
+                    child: ConstrainedBox(
                       key: isFirstCard ? TutorialKeys.medFirstTakeBtnKey : null,
-                      width: 76,
-                      height: 32,
+                      constraints: const BoxConstraints(
+                        minWidth: 76,
+                        maxWidth: 112,
+                        minHeight: 44,
+                      ),
                       child: Container(
                         alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: isAllDone
                               ? AppColors.completedBg
@@ -2643,6 +2665,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                         ),
                         child: Text(
                           isAllDone ? '완료' : '지금 복용',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
@@ -2655,6 +2678,7 @@ class _MedsTabViewState extends State<MedsTabView> {
                         ),
                       ),
                     ),
+                    ),
                   ),
                 ],
               ),
@@ -2665,51 +2689,57 @@ class _MedsTabViewState extends State<MedsTabView> {
           if (med.isExpanded) ...[
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: () => _showMedEditModal(med: med),
-                    child: Text(
-                      '정보 수정',
-                      style: TextStyle(
-                        color: AppColors.primaryPurple,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  // 🌟 [건너뛰기] 버튼 복원 (남은 다음 회차 핀셋 건너뜀)
-                  if (!isAsNeeded && !isAllDone && med.nextPendingSlot != null)
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
                     TextButton(
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
+                          horizontal: 8,
+                          vertical: 8,
                         ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: const Size(44, 44),
+                        tapTargetSize: MaterialTapTargetSize.padded,
                       ),
-                      onPressed: () => _showSkipConfirmDialog(med),
+                      onPressed: () => _showMedEditModal(med: med),
                       child: Text(
-                        '${med.nextPendingSlot!.label} 건너뛰기',
+                        '정보 수정',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: AppColors.primaryPurple,
                           fontSize: 12,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                ],
+                    // 🌟 [건너뛰기] 버튼 복원 (남은 다음 회차 핀셋 건너뜀)
+                    if (!isAsNeeded && !isAllDone && med.nextPendingSlot != null)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                          minimumSize: const Size(44, 44),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                        ),
+                        onPressed: () => _showSkipConfirmDialog(med),
+                        child: Text(
+                          '${med.nextPendingSlot!.label} 건너뛰기',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

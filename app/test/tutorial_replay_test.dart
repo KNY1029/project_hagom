@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hagom_app/models/medication_item.dart';
 import 'package:hagom_app/screens/main_navigation_shell.dart';
 import 'package:hagom_app/state/app_state_manager.dart';
+import 'package:hagom_app/widgets/tutorial_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -171,6 +172,106 @@ void main() {
 
     await tester.tap(find.text('습관'));
     await settleFrame();
-    expect(find.text('대기 ➔ 조금 실천'), findsOneWidget);
+    expect(find.text('대기에서 조금 실천으로'), findsOneWidget);
+  });
+
+  testWidgets('가이드 툴팁과 다이얼로그가 2배 글꼴 확대에서도 오버플로우 없이 표시된다', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    SharedPreferences.setMockInitialValues({});
+    final state = AppStateManager();
+    await state.ensureInitialized();
+    await state.setupTutorialDemoData();
+
+    final controller = TutorialWalkthroughController();
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(412, 915),
+          textScaler: TextScaler.linear(2.0),
+        ),
+        child: MaterialApp(
+          home: Scaffold(
+            body: Stack(
+              children: [
+                TutorialOverlay(
+                  onFinishTutorial: () {},
+                  onSwitchTab: (_) {},
+                  controller: controller,
+                  preserveDataOnFinish: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('1 / 11'), findsOneWidget);
+    expect(find.text('오늘의 복약 체크'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('건너뛰기'));
+    await tester.pump();
+    expect(find.text('가이드 건너뛰기'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    controller.confirmSkipToFinish();
+    await tester.pump();
+    expect(find.text('가이드 완료'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('메인 3개 탭이 2배 글꼴 확대에서도 오버플로우 없이 표시된다', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    SharedPreferences.setMockInitialValues({});
+    final state = AppStateManager();
+    await state.ensureInitialized();
+    await state.setupTutorialDemoData();
+
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(
+          size: Size(412, 915),
+          textScaler: TextScaler.linear(2.0),
+        ),
+        child: MaterialApp(
+          home: MainNavigationShell(
+            startWithTutorial: false,
+            preserveDataOnTutorialFinish: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(find.text('오늘 복약'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('습관'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.text('오늘 습관'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('달력'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(tester.takeException(), isNull);
   });
 }

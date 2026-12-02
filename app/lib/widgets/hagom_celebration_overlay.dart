@@ -174,18 +174,25 @@ class _CelebrationOverlayContentState extends State<_CelebrationOverlayContent> 
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _onTapAction,
-      behavior: HitTestBehavior.opaque,
-      child: Material(
-        color: Colors.transparent,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // 🎈 1. 하곰이 뒤편 중심에서 시원하게 팡 터지는 77개 파스텔 꽃가루 파티클
-            Align(
-              alignment: Alignment.center,
-              child: ConfettiWidget(
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      liveRegion: true,
+      button: true,
+      label: '${widget.title}. ${widget.subtitle}',
+      child: GestureDetector(
+        onTap: _onTapAction,
+        behavior: HitTestBehavior.opaque,
+        child: Material(
+          color: Colors.transparent,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // 🎈 1. 하곰이 뒤편 중심에서 시원하게 팡 터지는 77개 파스텔 꽃가루 파티클 (모션 줄이기 시 생략)
+              if (!reduceMotion)
+                Align(
+                  alignment: Alignment.center,
+                  child: ExcludeSemantics(
+                    child: ConfettiWidget(
                 confettiController: _confettiController,
                 blastDirectionality: BlastDirectionality.explosive,
                 emissionFrequency: 0.0, // 🌟 1회 단발성 버스트: 지속 발사 확률 0 고정으로 항상 일정한 양 방출!
@@ -201,6 +208,7 @@ class _CelebrationOverlayContentState extends State<_CelebrationOverlayContent> 
                   Color(0xFFFFECB3), // 소프트 피치
                 ],
               ),
+            ),
             ),
 
             // 🐻 2. 전면에서 춤추는 투명 하곰이 & 1-B안 라벤더 틴트 글래스 배지
@@ -254,6 +262,7 @@ class _CelebrationOverlayContentState extends State<_CelebrationOverlayContent> 
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -559,10 +568,6 @@ class _CelebrationOverlayContentState extends State<_CelebrationOverlayContent> 
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: borderColor,
-              width: 1.2,
-            ),
             boxShadow: [
               BoxShadow(
                 color: shadowColor,

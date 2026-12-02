@@ -170,13 +170,6 @@ class _WidgetSimulatorScreenState extends State<WidgetSimulatorScreen> {
             : (_isDark ? _widgetDarkBorder : _widgetBorder),
         width: 1.5,
       ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
     );
   }
 

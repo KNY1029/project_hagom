@@ -147,7 +147,7 @@ class _SwipeableActionCardState extends State<SwipeableActionCard> {
                                       '되돌리기',
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),

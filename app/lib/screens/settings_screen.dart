@@ -915,7 +915,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
-                          Icons.checklist,
+                          Icons.delete_sweep_outlined,
                           color: AppColors.partialOrange,
                           size: 20,
                         ),
@@ -2446,7 +2446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      '현재 기록은 그대로 보존되며, 예시 화면으로 가이드를 체험합니다',
+                      '현재 기록은 그대로 두고, 예시 화면으로 가이드를 체험해요',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: AppColors.textSecondary,

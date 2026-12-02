@@ -90,7 +90,7 @@ class AppColors {
   static const Color defaultTaskOcher = Color(0xFFB58A32); // 더스티 옐로우 오커 (할일 기본)
   static Color cardSurface = Colors.white;
   static Color inputSurface = const Color(0xFFF9FAFB);
-  static const Color textMuted = Color(0xFF9CA3AF);
+  static const Color textMuted = Color(0xFF616A77);
 
   // -------------------------------------------------------------
   // 2. 탭별 미니 테마 포인트 컬러 (복약 / 습관 / 달력)
